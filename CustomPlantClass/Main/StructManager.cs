@@ -998,39 +998,45 @@ namespace CustomPlantClass.Main
         FinalUltimate = 5,
         TreasurePlant = 6
     }
-    public enum BoxType_Short
+    public struct BoxType_Short(EnumContainer<BoxType> num)
     {
+        EnumContainer<BoxType> id = num;
+        public static implicit operator int(BoxType_Short box) => box.id;
+        public static implicit operator BoxType(BoxType_Short box) => box.id;
+        public static implicit operator BoxType_Short(int box) => new(box);
+        public static implicit operator BoxType_Short(BoxType box) => new(box);
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
         /// <summary>
         /// Grass
         /// </summary>
-        G = 0,         // 草地
+        public static readonly BoxType_Short G = 0;
         /// <summary>
         /// Water
         /// </summary>
-        W = 1,         // 水域
+        public static readonly BoxType_Short W = 1;
         /// <summary>
         /// Dirt
         /// </summary>
-        D = 2,         // 泥土
+        public static readonly BoxType_Short D = 2;
         /// <summary>
         /// Roof
         /// </summary>
-        R = 3,         // 屋顶
+        public static readonly BoxType_Short R = 3;
         /// <summary>
         /// Stone
         /// </summary>
-        S = 4,         // 石头
+        public static readonly BoxType_Short S = 4;
         /// <summary>
         /// River
         /// </summary>
-        River = 5,     // 河流
+        public static readonly BoxType_Short River = 5;
         /// <summary>
         /// Mud
         /// </summary>
-        Dirt_water = 6 // 泥水域
+        public static readonly BoxType_Short Dirt_water = 6;
     }
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
+    [Obsolete("Use Customizelib's ID and BuffID")]
     public struct CustomID
     {
         public int id = 0;

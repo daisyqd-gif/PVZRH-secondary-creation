@@ -9,6 +9,7 @@ using CustomPlantClass;
 using UnityEngine.Rendering;
 using CustomPlantClass.Main;
 using CustomPlantClass.Runtime.Tasks;
+using CustomPlantClass.Compatibility;
 
 namespace UltimatePlanternSkin
 {

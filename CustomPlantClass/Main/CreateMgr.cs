@@ -20,14 +20,6 @@ namespace CustomPlantClass.Main
         {
             InstanceManager.Board.boardAction.SetPit(column, row);
         }
-        public static Doom SetDoom(Board board, Vector2 position, DoomType doomType, Il2CppSystem.Action action = null, bool sprit = true)
-        {
-            return Doom.SetDoom(board, position, doomType, action, sprit);
-        }
-        public static void SetDoom(int theColumn, int theRow, bool setPit, bool iceDoom = false, Vector2 position = default, int damage = 1800, int effect = 0, Action<Zombie> action = null, bool existParticle = true, PlantType fromType = PlantType.Nothing)
-        {
-            InstanceManager.Board.boardAction.SetDoom(theColumn, theRow, setPit, iceDoom, position, damage, effect, action, existParticle, fromType);
-        }
         public static void CreateFireLine(int theFireRow, int damage = 1800, bool fromZombie = false, bool fix = false, bool shake = true, Action<Zombie> action = null, PlantType fromType = PlantType.Nothing)
         {
             InstanceManager.Board.boardAction.CreateFireLine(theFireRow, damage, fromZombie, fix, shake, action, fromType);

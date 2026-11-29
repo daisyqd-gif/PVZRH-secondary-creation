@@ -19,7 +19,7 @@ namespace CustomPlantClass
             }
             base.Update();
         }
-        public virtual void UpdateAttackCountDown() => _plant.UpdateAttackCountDown();
+        public virtual void UpdateAttackCountDown() => _plant.UpdateAttackCountDown(1);
         public virtual GameObject SearchZombie() => _plant.SearchZombie();
         public virtual bool Shootable()
         {

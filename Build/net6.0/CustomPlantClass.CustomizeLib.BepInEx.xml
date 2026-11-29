@@ -1432,29 +1432,29 @@
             <param name="pitch"></param>
             <returns></returns>
         </member>
-        <member name="M:CustomPlantClass.CustomizeLib.StringFormatter.Format(System.String)">
+        <member name="M:CustomPlantClass.CustomizeLib.StringFormat.Format(System.String)">
             <summary>
             格式化输入的字符串
             </summary>
             <param name="input">原始字符串</param>
             <returns>格式化后的字符串</returns>
         </member>
-        <member name="M:CustomPlantClass.CustomizeLib.StringFormatter.ProcessNormalLine(System.String)">
+        <member name="M:CustomPlantClass.CustomizeLib.StringFormat.ProcessNormalLine(System.String)">
             <summary>
             处理普通行（不是第一行也不是最后一行）
             </summary>
         </member>
-        <member name="M:CustomPlantClass.CustomizeLib.StringFormatter.ProcessLastLine(System.String)">
+        <member name="M:CustomPlantClass.CustomizeLib.StringFormat.ProcessLastLine(System.String)">
             <summary>
             处理最后一行
             </summary>
         </member>
-        <member name="M:CustomPlantClass.CustomizeLib.StringFormatter.FindFirstSerialNumber(System.String)">
+        <member name="M:CustomPlantClass.CustomizeLib.StringFormat.FindFirstSerialNumber(System.String)">
             <summary>
             查找第一个序号的位置
             </summary>
         </member>
-        <member name="M:CustomPlantClass.CustomizeLib.StringFormatter.FindFirstColon(System.String)">
+        <member name="M:CustomPlantClass.CustomizeLib.StringFormat.FindFirstColon(System.String)">
             <summary>
             查找第一个可处理的冒号（中文冒号，或符合“词条{integer}:”的英文冒号）
             </summary>
@@ -1462,7 +1462,7 @@
             查找第一个有效冒号的位置（从左到右）
             </summary>
         </member>
-        <member name="M:CustomPlantClass.CustomizeLib.StringFormatter.IsSpecialEnglishColon(System.String,System.Int32)">
+        <member name="M:CustomPlantClass.CustomizeLib.StringFormat.IsSpecialEnglishColon(System.String,System.Int32)">
             <summary>
             判断英文冒号是否满足特殊条件（前面是“词条{integer}”）
             </summary>

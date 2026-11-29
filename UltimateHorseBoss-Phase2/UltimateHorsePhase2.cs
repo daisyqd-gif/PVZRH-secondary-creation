@@ -159,7 +159,7 @@ namespace HorseBossPhase2
         }
         public void AnimSummon()
         {
-            IEnumerable<ZombieType> zombieTypes = ShootingManager.Instance != null ? ShootingManager.Instance.zombieTypes1.ToSystemList() : spawnZombieTypes;
+            IEnumerable<ZombieType> zombieTypes = ShootingManager.Instance != null ? ShootingManager.Instance.bossSpawnRule[ZombieType.HorseBoss].ToSystemList() : spawnZombieTypes;
             int num = 0;
             do
             {

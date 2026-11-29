@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using CustomPlantClass.CustomizeLib;
 using CustomPlantClass.CustomizeLib.ExtensionData.Basic;
+using CustomPlantClass;
 using CustomPlantClass.Main;
 using CustomPlantClass.Runtime.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
+using CustomPlantClass.Compatibility;
 
 namespace FreezingCherry.BepInEx
 {
@@ -24,15 +26,15 @@ namespace FreezingCherry.BepInEx
 
         bool isInit = false;
 
-        public Dictionary<BulletType,(int,Action<FreezingCherry,Bullet>?)> _bulletList = new();
+        public Dictionary<BulletType,(int,Action<Plant, Bullet,bool>?)> _bulletList = new();
 
-        public Dictionary<BulletType,(int,Action<FreezingCherry,Bullet>?)> BulletList
+        public Dictionary<BulletType,(int,Action<Plant, Bullet,bool>?)> BulletList
         {
             get
             {
                 if (!isInit)
                 {
-                    var a = ModRegistryManager.GetRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets")!;
+                    var a = ModRegistryManager.GetRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets")!;
                     foreach( var i in a )
                     {
                         _bulletList[i.Item1] = (i.Item2,i.Item3);
@@ -43,12 +45,18 @@ namespace FreezingCherry.BepInEx
             }
         }
 
+        public void Start()
+        {
+            if (plant == null) return;
+            plant.gameObject.layer = LayerMask.NameToLayer("TorchWood");
+        }
+
         public virtual bool AddEnergy(Collider2D collision)
         {
             if (plant == null) return false;
             if (collision == null || !collision.TryGetComponent<Bullet>(out var bullet) || bullet == null)
                 return false;
-            if (bullet.Team == Team.AI)
+            if (bullet.Team == Team.AI && !Lawnf.TravelAdvanced(Plugin.buff1))
                 return false;
             int energy = 0;
             /*
@@ -92,7 +100,11 @@ namespace FreezingCherry.BepInEx
             if(BulletList.TryGetValue(bullet.theBulletType,out var val))
             {
                 energy = val.Item1;
-                if(val.Item2 != null) val.Item2(this,bullet);
+                if(val.Item2 != null) val.Item2(plant,bullet,this is UltimateFreezingCherry);
+            }
+            else
+            {
+                return false;
             }
             CreateParticle.SetParticle((int)ParticleType.SnowPeaSplat, new Vector2(bullet.transform.position.x, bullet.transform.position.y), bullet.theBulletRow);
             if (Lawnf.TravelAdvanced(Plugin.buff1))
@@ -160,19 +172,19 @@ namespace FreezingCherry.BepInEx
         }
     }
 
-    public class UltimateFreezingCherry : FreezingCherry
+    public class UltimateFreezingCherry : FreezingCherry, IPlantDieRedirector
     {
+        public bool CanBeCrashed => !plant.invincible;
+
+        public bool CanDie => !plant.invincible;
+
+        public bool CanBeFrozen => !plant.invincible;
+
         //public static ID PlantID = 1958;
 
         public void Awake()
         {
             plant.shoot = transform.FindChild("Body/Shoot");
-        }
-
-        public void Start()
-        {
-            if (plant == null) return;
-            plant.gameObject.layer = LayerMask.NameToLayer("TorchWood");
         }
 
         public void Update()
@@ -191,7 +203,7 @@ namespace FreezingCherry.BepInEx
         public void ChangeState()
         {
             plant.anim.SetInteger("cureentStatus", 2);
-            plant.board.boardAction.SetDoom(0, 0, false, true, plant.axis.transform.position, 18000, existParticle: false, fromType: plant.thePlantType);
+            plant.board.boardAction.SetDoom(0, 0, false, plant.axis.transform.position, 18000, existParticle: false, fromType: plant.thePlantType);
             CreateParticle.SetParticle(Plugin.IceDoomSprite, plant.axis.transform.position, 11);
             plant.StartCoroutine(CreateBomb());
         }
@@ -214,7 +226,7 @@ namespace FreezingCherry.BepInEx
                 Bullet bullet = CreateBullet.Instance.SetBullet(position.x, position.y, plant.thePlantRow, Plugin.BulletID, BulletMoveWay.Free, false);
                 if (bullet != null)
                 {
-                    bullet.transform.rotation = Quaternion.Euler(0, 0, angle);
+                    bullet.transform.Rotate(0,0,angle);
                     bullet.Damage = plant.attackDamage * 150;
                     bullet.fromType = Plugin.Ultimate_PlantID;
                 }
@@ -222,6 +234,7 @@ namespace FreezingCherry.BepInEx
             Instantiate(Plugin.IceRadiation, plant.axis.transform.position, Quaternion.identity, plant.board.transform);
             plant.board.iceDoomFreezeTime += 10f;
             plant.board.StartCoroutine(CreateBomb());
+            plant.invincible = false;
             plant.Die(Plant.DieReason.BySelf);
         }
 
@@ -238,30 +251,26 @@ namespace FreezingCherry.BepInEx
             if (plant.board == null) return;
             Vector2 shoot = plant.shoot.position;
             var zombies = Lawnf.GetAllZombies().ToSystemList().Where(z => z != null && !z.isMindControlled).ToList();
-            float[] projectileParams = new float[4];
-            Zombie? zombie = null;
-            Vector2 position = default;
+            Zombie zombie;
+            Vector2 position = new(plant.cols[0].bounds.center.x+4f,plant.cols[0].bounds.center.y);
             if (zombies.Count > 0)
             {
-                zombie = zombies[UnityEngine.Random.Range(0, zombies.Count)];
-                projectileParams = Core.Lawnf.CalculateProjectileWithSpeed(shoot, zombie.Velocity, zombie.ColliderPosition, 1.5f);
+                zombie = zombies.GetRandomItem();
             }
             else
             {
                 return;
             }
-            if (projectileParams == null || projectileParams.Length <= 1)
-                return;
-            Bullet? bullet = null;
+            Bullet bullet;
             if (zombie != null)
             {
                 bullet = CreateBullet.Instance.SetBullet(shoot.x, shoot.y, zombie.theZombieRow, Plugin.BulletID, BulletMoveWay.Throw);
-                bullet.ThrowTo(zombie, new(), 1.5f.GetNullable());
+                bullet.ThrowTo(zombie, new(), new());
             }
             else
             {
                 bullet = CreateBullet.Instance.SetBullet(shoot.x, shoot.y, Mouse.Instance.GetRowFromY(position.x, position.y), Plugin.BulletID, BulletMoveWay.Throw);
-                bullet.ThrowTo(position, new(), 1.5f.GetNullable());
+                bullet.ThrowTo(position, new(), new());
             }
             bullet.Damage = plant.attackDamage;
             bullet.fromType = plant.thePlantType;

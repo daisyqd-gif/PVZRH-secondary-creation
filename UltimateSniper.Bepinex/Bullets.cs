@@ -1,3 +1,4 @@
+using CustomPlantClass.Compatibility;
 using UnityEngine.Rendering.Universal;
 
 namespace UltimateSniper
@@ -38,7 +39,7 @@ namespace UltimateSniper
                 }
             }
             zombie.TakeDamage(_bullet.Damage, _bullet.Cast<IDamageMaker>(), DamageType.NormalAll, _bullet.fromType);
-            ParticleManager.Instance.SetParticle(ParticleType.Flame,transform.position,_bullet.theBulletRow);
+            ParticleManager.Instance.SetParticle(ParticleType.Fire,transform.position,_bullet.theBulletRow);
             GameAPP.PlaySound(SoundType.FirePea);
             return false;
         }

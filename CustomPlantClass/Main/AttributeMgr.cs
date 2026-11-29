@@ -79,7 +79,7 @@ namespace CustomPlantClass.Main
                         .GetMethod("RegisterCustomPlant")
                         .MakeGenericMethod(tBase, tClass);
 
-                    method.Invoke(null, new object[] { plantAttr.Data });
+                    method.Invoke(null, [plantAttr.Data]);
                     continue;
                 }
 
@@ -94,7 +94,7 @@ namespace CustomPlantClass.Main
                         .GetMethod("RegisterCustomBullet")
                         .MakeGenericMethod(tBase, tClass);
 
-                    method.Invoke(null, new object[] { bulletAttr.Data });
+                    method.Invoke(null, [bulletAttr.Data]);
                     continue;
                 }
 

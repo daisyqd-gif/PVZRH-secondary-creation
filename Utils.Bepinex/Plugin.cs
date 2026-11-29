@@ -68,7 +68,7 @@ namespace Utils
 
             var preplants = new List<string>();
 
-            foreach (var plant in __instance.boardEntity.plantArray)
+            foreach (var plant in __instance.boardEntity.plants)
             {
                 if (plant == null) continue;
 

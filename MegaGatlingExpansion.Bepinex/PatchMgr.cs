@@ -1,3 +1,5 @@
+using CustomPlantClass.Compatibility;
+
 namespace MegaGatlingExpansion
 {
     [HarmonyPatch(typeof(Plant))]

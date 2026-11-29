@@ -258,12 +258,12 @@ namespace VIPGoldenMelon
                             }
                         }
                     }
-                    bool flag6 = board.boardEntity.plantArray != null;
+                    bool flag6 = board.boardEntity.plants != null;
                     if (flag6)
                     {
-                        for (int j = 0; j < board.boardEntity.plantArray.Count; j++)
+                        for (int j = 0; j < board.boardEntity.plants.Count; j++)
                         {
-                            Plant plant = board.boardEntity.plantArray[j];
+                            Plant plant = board.boardEntity.plants[j];
                             bool flag7 = plant != null;
                             if (flag7)
                             {

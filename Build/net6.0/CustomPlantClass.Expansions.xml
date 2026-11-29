@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>CustomPlantClass.Expansions</name>
+    </assembly>
+    <members>
+        <member name="T:CustomPlantClass.Expansions.BulletRegistryManager">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Expansions.BulletRegistryManager.BulletMovements">
+            <summary/>
+        </member>
+        <member name="F:CustomPlantClass.Expansions.BulletRegistryManager.GetMovement_Dic">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Expansions.BulletRegistryManager.CreateBulletmovement(BulletMoveWay,CustomPlantClass.Expansions.CustomBulletMovement)">
+            <summary>
+            Creates a custom bullet movement, presets the BulletMoveWay
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Expansions.BulletRegistryManager.CreateBulletmovement(CustomPlantClass.Expansions.CustomBulletMovement)">
+            <summary>
+            Creates a custom bullet movement
+            </summary>
+        </member>
+        <member name="T:CustomPlantClass.Expansions.CustomBulletMovement">
+            <summary/>
+        </member>
+        <member name="F:CustomPlantClass.Expansions.CustomBulletMovement.PositionUpdate">
+            <summary/>
+        </member>
+        <member name="F:CustomPlantClass.Expansions.CustomBulletMovement.ShadowUpdate">
+            <summary/>
+        </member>
+        <member name="F:CustomPlantClass.Expansions.CustomBulletMovement.UpdateHitFilter">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Expansions.CustomBulletMovement.#ctor">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Expansions.BulletMovement_Patch">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Expansions.BulletMovement_Patch.GetMovement_Prefix(BulletMoveWay,BulletMovement@)">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Expansions.FinalUltimateManager">
+            <summary>
+            For registering final ultimate plants. Final ultimate plants are fused by 2 other ultimates and can only be unlocked in super random and purgatory travel (hell/curse)
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Expansions.FinalUltimateManager.FormatStrongUltimateUnlockBuff(System.String,System.String,System.String)">
+            <summary>
+            Formats the unlock text for a final plant
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Expansions.FinalUltimateManager.RegisterCustomFinalUltimatePlant(PlantType,System.String,CustomPlantClass.CustomizeLib.EnumContainer{UltiBuff},CustomPlantClass.CustomizeLib.EnumContainer{UltiBuff},CustomPlantClass.CustomizeLib.EnumContainer{UltiBuff},CustomPlantClass.CustomizeLib.EnumContainer{UltiBuff},System.Boolean)">
+            <summary>
+            Registers a custom final ultimate plant with 2 strong ultimate bases
+            </summary>
+        </member>
+        <member name="T:CustomPlantClass.Expansions.CreatePlant_Patch">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Expansions.CreatePlant_Patch.LimTravel_Postfix(PlantType,System.Boolean@)">
+            <summary/>
+        </member>
+    </members>
+</doc>

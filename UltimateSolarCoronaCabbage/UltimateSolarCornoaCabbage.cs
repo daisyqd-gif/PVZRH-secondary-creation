@@ -59,7 +59,7 @@ namespace UltimateSolarCoronaCabbage_Remade
         {
             if(_plant.board==null) return;
             if(GameAPP.theGameStatus!=GameStatus.InGame) return;
-            _plant.UpdateAttackCountDown();
+            _plant.UpdateAttackCountDown(1);
             if (_plant.thePlantAttackCountDown > 0) return;
             _plant.thePlantAttackCountDown = _plant.thePlantAttackInterval * Random.Range(0.95f, 1.05f);
             Zombie zombie = ThrowerSearchZombie();

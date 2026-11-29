@@ -54,7 +54,7 @@ namespace UltimateDoomSniper
         }
         public virtual Zombie AttackEffect(Zombie zombie, int dmg)
         {
-            plant.board.boardAction.SetDoom(PlantMgr.getCol(zombie.col.bounds.center.x), zombie.theZombieRow, false, false, default, dmg, 0, null, !GameAPP.config.distablexplodeFlash, plant.thePlantType);
+            plant.board.boardAction.SetDoom(PlantMgr.getCol(zombie.col.bounds.center.x), zombie.theZombieRow, false, default, dmg, null, !GameAPP.config.distablexplodeFlash, plant.thePlantType);
             return zombie;
         }
         public override string GetTextString() => $"充能 : {plant.attackCount % 6}";
@@ -83,7 +83,7 @@ namespace UltimateDoomSniper
                     }
                 }
             };
-            plant.board.boardAction.SetDoom(PlantMgr.getCol(zombie.col.bounds.center.x), zombie.theZombieRow, false, false, default, dmg, 0, a, !GameAPP.config.distablexplodeFlash, plant.thePlantType);
+            plant.board.boardAction.SetDoom(PlantMgr.getCol(zombie.col.bounds.center.x), zombie.theZombieRow, false, default, dmg, null, !GameAPP.config.distablexplodeFlash, plant.thePlantType);
             return zombie;
         }
     }

@@ -1,19 +1,8 @@
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 namespace CustomPlantClass.Main
 {
-
     public static class ExtensionManager
     {
-        [Obsolete("ID now supports auto casting")]
-        public static GridItemType ToGridItemType(this ID self)
-        {
-            return (GridItemType)self.id;
-        }
-        [Obsolete("ID now supports auto casting")]
-        public static ID ToID(this GridItemType self)
-        {
-            return (int)self;
-        }
         public static int AddAndGetIndex<T>(this List<T> self, T item)
         {
             int counter = self.Count;

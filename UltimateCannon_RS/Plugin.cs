@@ -10,6 +10,7 @@ using GameLevel.RogueShooting;
 using CustomPlantClass.Runtime;
 using System.Collections.Generic;
 using CustomPlantClass.RogueShootingManager;
+using CustomPlantClass.Compatibility;
 namespace UltimateCannon_RS
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
@@ -205,16 +206,16 @@ namespace UltimateCannon_RS
         [HarmonyPrefix]
         public static bool AnimSubShoot_Prefix(UltimateCannon __instance)
             => __instance != null && !__instance.TryGetComponent<CobCannon_RogueShootingComponent>(out _);
-        [HarmonyPatch(nameof(UltimateCannon.Update))]
+        [HarmonyPatch(nameof(UltimateCannon.Tick))]
         [HarmonyPrefix]
-        public static bool Update_Prefix(UltimateCannon __instance)
+        public static bool Tick_Prefix(UltimateCannon __instance, float dt)
         {
-            if(__instance != null || !__instance.board.boardTag.rogueShooting) return true;
+            if(__instance == null || !__instance.board.boardTag.rogueShooting) return true;
             if (GameAPP.theGameStatus == GameStatus.InGame)
             {
-                __instance.PlantUpdate();
+                __instance.PlantUpdate(dt);
             }
-            __instance.UpdateAttackCountDown();
+            __instance.UpdateAttackCountDown(dt);
             if (0 >= __instance.thePlantAttackCountDown)
             {
                 float num = Random.Range(0.95f, 1.05f);

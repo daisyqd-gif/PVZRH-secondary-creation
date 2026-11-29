@@ -91,7 +91,7 @@ namespace UltimateGarlicShooter
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极病毒双发射手",           // Plant name (shown in UI)
-                AlmanacEntry = "临时描述无法反映当前属性"+DataMgr.CreateAlmanacEntry("“病毒传染，生生不息”", null, ("樱桃三线射手", "蒜毒双发射手"), ("300x5x2", 1f), default, [
+                AlmanacEntry = "临时描述无法反映当前属性"+StringFormatter.CreateAlmanacEntry("“病毒传染，生生不息”", null, ("樱桃三线射手", "蒜毒双发射手"), ("300x5x2", 1f), default, [
                     "每1秒向前方3行各发射2枚子弹，并投掷2枚子弹；",
                     "子弹击中后分裂10枚伤害为主子弹10%的子弹和1枚同主子弹伤害的半熟樱桃子弹，并留下毒瘴；",
                     "究极病毒双发射手在场时，所有毒瘴获得以下效果:\n"+
@@ -101,7 +101,7 @@ namespace UltimateGarlicShooter
                 ],
                 usageconditions:"旅行模式购买配方",
                 flavor:"作为一个被所有植物避之唯恐不及的“零号传染源”，究极病毒双发射手总是自卑地缩在草坪的最角落，生怕自己的存在污染了这片净土。看着同伴们惊恐后退的身影，他难过地低下了头，小声嗫嚅道：“对不起……我只是想和大家在一起，没想到却成了挥之不去的瘟疫……”。但出乎意料的是，僵尸们还挺喜欢这种味道的……仅限小范围内")
-                // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
+                // Almanac description, use StringFormatter.CreateAlmanacEntry for automatic formatting
             };
 
             DataMgr.RegisterCustomPlant<Shooter, UltimateGarlicShooter>(Data);
@@ -142,20 +142,20 @@ namespace UltimateGarlicShooter
         {
             UnlockUpgradesBuff = CustomCore.RegisterCustomBuff
             (
-                DataMgr.FormatPlantBuff(
+                StringFormatter.FormatPlantBuff(
                     "平步青云",
                     ("究极病毒双发射手","解锁升级能力")
                 ),BuffType.UltimateBuff,()=>true,5000,PlantId
             );
 
             BulletBuff = CustomCore.RegisterCustomBuff(
-                DataMgr.FormatPlantBuff(
+                StringFormatter.FormatPlantBuff(
                     "薪火相传",
                     ("究极病毒双发射手","母子弹可以分裂为2个同母子弹效果的子一代子弹，子一代可以分裂为2个子二代子弹，子二代子弹击中后释放1次樱桃爆炸")
                 ),BuffType.UltimateBuff,()=>true,5000,PlantId
             );
 
-            DataMgr.AddCustomStrongUltimatePlant(PlantId,DataMgr.FormatStrongUltimateUnlockBuff("究极病毒双发射手", "樱桃三线射手", "蒜毒双发射手"),UnlockUpgradesBuff,BulletBuff);
+            DataMgr.AddCustomStrongUltimatePlant(PlantId,StringFormatter.FormatStrongUltimateUnlockBuff("究极病毒双发射手", "樱桃三线射手", "蒜毒双发射手"),UnlockUpgradesBuff,BulletBuff);
 
             BaseBuff uBuff1 = RegistryHelper.MakeBuffType(new()
             {
@@ -212,6 +212,32 @@ namespace UltimateGarlicShooter
             RegistryHelper.AddCustomRogueShootingPlant(PlantId,cfg);
             RegistryHelper.InjectUpgradeBuff(RSConfigType.Peashooter,PlantType.GarlicRepeater);
             RegistryHelper.AddCustomEvolutionPathway(PlantType.Peashooter,PlantType.Peashooter,PlantType.GarlicRepeater,PlantId);
+#nullable enable
+            Action<Plant, Bullet,bool> a = (f,b,n) => 
+                {
+                    if(!n) return;
+                    f.board.boardAction.SetDoom(0, 0, false, f.axis.transform.position, 3600, fromType: f.thePlantType);
+                    Action<Zombie> action = (z) =>
+                    {
+                        z.AddPoisonLevel();
+                        z.AddPoisonLevel();
+                        z.AddPoisonLevel();
+                        z.AddPoisonLevel();
+                        z.AddPoisonLevel();
+                        z.TakeDamage(f.attackDamage / 2, f.ToIDamageMaker(), DamageType.NormalAll, f.thePlantType);
+                    };
+                    f.board.boardAction.CreateCherryExplode(f.axis.transform.position, f.thePlantRow, CherryBombType.IceCharry, f.attackDamage, f.thePlantType, action);
+                    var l = new[] { 0f, 60f, 120f, 180f, 240f, 300f };
+                    foreach( var i in l )
+                    {
+                        PlantMgr.SetBullet(f,Bullet3,BulletMoveWay.Free,b.Damage,Vector2.zero,i);
+                    }
+                };
+            ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet1, 20, a));
+            ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(Bullet2,20,a));
+            ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(Bullet3,20,null));
+            ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(Bullet_throw1,20,a));
+            ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(Bullet_throw2,20,a));
         }
     }
     public class MyPluginInfo

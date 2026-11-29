@@ -2,40 +2,39 @@ using System.Linq;
 using CustomPlantClass.Runtime.CSharp;
 using Mono.Cecil;
 
-namespace CustomPlantClass.Main.BulletBehaviour
+namespace CustomPlantClass.Expansions
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public class BulletRegistryManager : MonoBehaviour
     {
+        /// <summary/>
         public static Dictionary<string,CustomBulletMovement> BulletMovements = new();
+        /// <summary/>
         public static Dictionary<BulletMoveWay,BulletMovement> GetMovement_Dic = new();
         internal static string LoadEmbeddedText(string resourceName)
         {
             var asm = Assembly.GetExecutingAssembly();
-            using Stream s = asm.GetManifestResourceStream("CustomPlantClass.Main.BulletBehaviour."+resourceName);
+            using Stream s = asm.GetManifestResourceStream("CustomPlantClass.Expansions."+resourceName);
             using StreamReader reader = new StreamReader(s);
             return reader.ReadToEnd();
         }
-        static bool IsConfuserEx(string file)
-        {
-            try
-            {
-                var asmDef = AssemblyDefinition.ReadAssembly(file);
-                return asmDef.CustomAttributes.Any(attr =>
-                    attr.AttributeType.Name == "ConfusedBy" ||
-                    attr.AttributeType.Name == "ConfusedByAttribute");
-            }
-            catch
-            {
-                return false; // Not a valid .NET assembly or unreadable
-            }
-        }
         //planning: use the dictionary lookup approach but modify it to use a compile time set string inside the class
+
+        /// <summary>
+        /// Creates a custom bullet movement, presets the BulletMoveWay
+        /// </summary>
         public static BulletMovement CreateBulletmovement(BulletMoveWay theMovingWay,CustomBulletMovement spec)
         {
             var output = CreateBulletmovement(spec);
             GetMovement_Dic.Add(theMovingWay,output);
             return output;
         }
+        
+        /// <summary>
+        /// Creates a custom bullet movement
+        /// </summary>
         public static BulletMovement CreateBulletmovement(CustomBulletMovement spec)
         {
             string className = Guid.NewGuid().ToString("N");
@@ -100,35 +99,27 @@ namespace CustomPlantClass.Main.BulletBehaviour
             BulletMovements[className] = cache;
             return (BulletMovement)Activator.CreateInstance(t);
         }
-        private static bool IsManagedAssembly(string path)
-        {
-            try
-            {
-                // Try to read metadata; if it fails, it's native
-                using var stream = File.OpenRead(path);
-                using var peReader = new PEReader(stream);
-
-                return peReader.HasMetadata;
-            }
-            catch
-            {
-                return false;
-            }
-        }
     }
+    /// <summary/>
     public struct CustomBulletMovement
     {
+        /// <summary/>
         public Action<Bullet> PositionUpdate = (b) => {};
+        /// <summary/>
         public Action<Bullet> ShadowUpdate = (b) => {};
+        /// <summary/>
         public Action<Bullet> UpdateHitFilter = (b) => {};
 
+        /// <summary/>
         public CustomBulletMovement()
         {
         }
     }
+    /// <summary/>
     [HarmonyPatch(typeof(BulletMovement))]
-    public static class ShootingManagerPatch
+    public static class BulletMovement_Patch
     {
+        /// <summary/>
         [HarmonyPatch(nameof(BulletMovement.GetMovement))]
         [HarmonyPrefix]
         public static bool GetMovement_Prefix(BulletMoveWay moveWay, ref BulletMovement __result)

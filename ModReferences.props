@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CustomPlantClass.CustomizeLib.BepInEx\CustomPlantClass.CustomizeLib.BepInEx.csproj" />
     <ProjectReference Include="..\CustomPlantClass\CustomPlantClass.csproj" />
+    <ProjectReference Include="..\CustomPlantClass.Expansions\CustomPlantClass.Expansions.csproj" />
     <ProjectReference Include="..\CustomPlantClass.Runtime.Core\CustomPlantClass.Runtime.Core.csproj" />
     <ProjectReference Include="..\CustomPlantClass.RogueShootingManager\CustomPlantClass.RogueShootingManager.csproj" />
     <ProjectReference Include="..\CustomPlantClass.Runtime.Tasks\CustomPlantClass.Runtime.Tasks.csproj" />

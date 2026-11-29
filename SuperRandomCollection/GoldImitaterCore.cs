@@ -43,7 +43,7 @@ namespace SuperRandomCollection
                 "<color=#955300>价格：</color><color=red>50</color>\n" +
                 "<color=#955300>冷却：</color><color=red>15秒</color>");
             CustomCore.RegisterCustomCardToColorfulCards((PlantType)GoldImitater.PlantID, 14);
-            GoldImitater.buff = CustomCore.RegisterCustomBuff(DataMgr.FormatPlantBuff("超级随机 - 孤注一掷",("黄金模仿者","出现究极植物与究极僵尸的概率大幅提高"),allowSPInheridence:true), BuffType.AdvancedBuff, () => true, 5000, plantType: (PlantType)GoldImitater.PlantID);
+            GoldImitater.buff = CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("超级随机 - 孤注一掷",("黄金模仿者","出现究极植物与究极僵尸的概率大幅提高"),allowSPInheridence:true), BuffType.AdvancedBuff, () => true, 5000, plantType: (PlantType)GoldImitater.PlantID);
         }
     }
 

@@ -11,6 +11,7 @@ global using CustomPlantClass.Main;
 using Core;
 using CustomPlantClass.RogueShootingManager;
 using GameLevel.RogueShooting;
+using System.Runtime.CompilerServices;
 [assembly: CustomPlantClass.Runtime.Core.CustomMod("UltimateDoomSniper")]
 namespace UltimateDoomSniper
 {
@@ -36,12 +37,6 @@ namespace UltimateDoomSniper
             PlantID_Sniper2 = DataMgr.AllocateID();
             ParticleID = DataMgr.AllocateID();
             CustomCore.RegisterCustomParticle(ParticleID, assetBundle.GetAsset<GameObject>("ShootFire"));
-        }
-        public override void InitializeBuffs()
-        {
-            Buff1 = CustomCore.RegisterCustomBuff(DataMgr.FormatPlantBuff("防空炮",("死神猎手","解锁锁定空中目标的能力"),("毁灭狙击射手","攻击间隔缩短至4秒"),true,true), BuffType.AdvancedBuff, () => true, 5000, PlantType.DoomSniper, 1, BuffBgType.Day);
-            Buff2 = CustomCore.RegisterCustomBuff(DataMgr.FormatPlantBuff("死神之力",("死神猎手","狂热时间*2, 狂热能量需求/2, 大招需求/2"),("毁灭狙击射手","枪枪爆头"),false,true), BuffType.AdvancedBuff, () => true, 5000, PlantType.DoomSniper, 1, BuffBgType.Day);
-            SPUpgradeBuff = (AdvBuff)CustomCore.RegisterCustomBuff(DataMgr.FormatSPUpgradeBuff("究极死神猎手","死神猎手","毁灭菇","究极毁灭狙击射手","毁灭狙击射手"), BuffType.AdvancedBuff, () => TravelStore.Instance != null && Lawnf.TravelAdvanced(Buff1) && Lawnf.TravelAdvanced(Buff2), 5000, PlantType.DoomSniper, 1, BuffBgType.Day);
         }
         public override void InitializePlants()
         {
@@ -83,7 +78,7 @@ namespace UltimateDoomSniper
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "毁灭狙击射手",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry("全自动毁灭菇投送器，如果遇到炸不死的敌人就用枪托砸死它！",
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry("全自动毁灭菇投送器，如果遇到炸不死的敌人就用枪托砸死它！",
                 recipe: ("狙击射手", "毁灭菇+豌豆射手"),
                 attackinterval: (1800, 3f),
                 specialeffects: new string[]
@@ -133,7 +128,7 @@ namespace UltimateDoomSniper
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极死神猎手",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry("强劲贯穿和狂热射速如死神呼啸，蓄能后更可造成大范围杀伤。",
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry("强劲贯穿和狂热射速如死神呼啸，蓄能后更可造成大范围杀伤。",
                 recipe: ("狙击射手", "毁灭菇*2"),
                 attackinterval: (100, 0.3f),
                 specialeffects: new string[]
@@ -193,7 +188,7 @@ namespace UltimateDoomSniper
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极毁灭狙击射手",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry("全自动毁灭菇投送器，如果遇到炸不死的敌人就用枪托砸死它！",
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry("全自动毁灭菇投送器，如果遇到炸不死的敌人就用枪托砸死它！",
                 recipe: ("狙击射手", "毁灭菇*2+豌豆射手"),
                 attackinterval: (1800, 3f),
                 specialeffects: new string[]
@@ -207,6 +202,13 @@ namespace UltimateDoomSniper
             DataMgr.AddCustomWeakUltimatePlant(PlantType.DoomSniper,true,PlantID_Sniper1,() => Lawnf.TravelAdvanced(Buff1) || Tools.EnableTravelPlant());
             DataMgr.AddCustomWeakUltimatePlant(PlantID,false);
             DataMgr.AddCustomWeakUltimatePlant(PlantID_Sniper2,true);
+            Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
+        }
+        public override void InitializeBuffs()
+        {
+            Buff1 = CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("防空炮",("死神猎手","解锁锁定空中目标的能力"),("毁灭狙击射手","攻击间隔缩短至4秒"),true,true), BuffType.AdvancedBuff, () => true, 5000, PlantType.DoomSniper, 1, BuffBgType.Day);
+            Buff2 = CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("死神之力",("死神猎手","狂热时间*2, 狂热能量需求/2, 大招需求/2"),("毁灭狙击射手","枪枪爆头"),false,true), BuffType.AdvancedBuff, () => true, 5000, PlantType.DoomSniper, 1, BuffBgType.Day);
+            SPUpgradeBuff = (AdvBuff)CustomCore.RegisterCustomBuff(StringFormatter.FormatSPUpgradeBuff("究极死神猎手","死神猎手","毁灭菇","究极毁灭狙击射手","毁灭狙击射手"), BuffType.AdvancedBuff, () => TravelStore.Instance != null && Lawnf.TravelAdvanced(Buff1) && Lawnf.TravelAdvanced(Buff2), 5000, PlantType.DoomSniper, 1, BuffBgType.Day);
             
             (_,BaseBuff buffConfig) = RegistryHelper.RegisterCustomQualitativeChangeBuff("死神之力","获得词条：死神之力",PlantID_Sniper2);
             (_,BaseBuff buffConfig2) = RegistryHelper.RegisterCustomQualitativeChangeBuff("神射手","每一发子弹都会造成爆头伤害",PlantID,() => TravelMgr.Instance.GetNormalBuff((AdvBuff)12002));
@@ -226,7 +228,11 @@ namespace UltimateDoomSniper
             {
                 CustomPlantType = PlantID,
                 CustomBuffs = () => new(){ new DamageBuff(PlantID), new SpeedBuff(PlantID), buffConfig2, buffConfig3, new StarUpBuff(PlantID) },
-                CustomReinforcePlant = (Plant plant) => plant.ModifyDamage(PlantDamageAdder.Shooting, 14.0f, false, new Il2CppSystem.Nullable<float>(float.MaxValue)),
+                CustomReinforcePlant = (Plant plant) =>
+                {
+                    new GameLevel.RogueShooting.DoomSniper().ReinforcePlant(plant);
+                    Buff1.ActivateAdv();
+                },
                 CustomRole = RegistryHelper.GetStringFromRole(Roles.Attacker)
             });
             BaseConfig cfg2 = RegistryHelper.MakeConfigType(new()
@@ -239,7 +245,6 @@ namespace UltimateDoomSniper
             RegistryHelper.AddCustomRogueShootingPlant(PlantID,cfg1);
             RegistryHelper.AddCustomExpertPlant(PlantID_Sniper2,cfg2);
             RegistryHelper.AddCustomEvolutionPathway(PlantType.Peashooter,PlantType.Peashooter,PlantType.SniperPea,PlantType.DoomSniper,PlantID);
-            Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }
     public class MyPluginInfo
@@ -248,15 +253,22 @@ namespace UltimateDoomSniper
         public const string PluginName = "UltimateDoomSniper";
         public const string PluginVersion = CustomPlantClass.MyPluginInfo.TargetVersion;
     }
-    [HarmonyPatch(typeof(GameLevel.RogueShooting.DoomSniper))]
-    public static class DoomSniperPatch
+    [HarmonyPatch(typeof(GameLevel.RogueShooting.SniperPea))]
+    public static class GameLevel_RogueShooting_SniperPeaPatch
     {
-        [HarmonyPatch(nameof(GameLevel.RogueShooting.DoomSniper.Buffs), MethodType.Getter)]
+        [HarmonyPatch(nameof(GameLevel.RogueShooting.SniperPea.Buffs), MethodType.Getter)]
         [HarmonyPostfix]
-        public static void PostGetBuffs(ref Il2CppSystem.Collections.Generic.List<BaseBuff> __result)
+        public static void GetBuffs_Postfix(ref Il2CppSystem.Collections.Generic.List<BaseBuff> __result)
         {
-            __result.Clear();
-            __result.Add(new UpgradeBuff(PlantType.DoomSniper,Plugin.PlantID));
+            foreach( var i in __result)
+            {
+                if(i is not null && i is UpgradeBuff u && u.targetType == PlantType.DoomSniper)
+                {
+                    __result.Remove(i);
+                    break;
+                }
+            }
+            __result.Add(new UpgradeBuff(PlantType.SniperPea,Plugin.PlantID));
         }
     }
 }

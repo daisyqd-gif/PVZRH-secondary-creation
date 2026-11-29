@@ -19,7 +19,7 @@ namespace CustomPlantClass.Main
         public static int CustomSkinCount = 0;
         public static int CustomBigStarCount = 0;
         public static int CustomBulletCount = 0;
-        public static Dictionary<int, CardLevel> CustomCardLevel = new();
+        public static Dictionary<EnumContainer<PlantType>, CardLevel> CustomCardLevel = new();
         public static Dictionary<PlantType, (PlantType, Func<Plant, bool>)> replaceList = new();
         public static Dictionary<PlantType, BulletType> plantBulletTypes = new();
         public static Dictionary<ZombieType, (ZombieType, Func<Zombie, bool>)> onZombieTypeSpawnActionList = new();
@@ -242,6 +242,7 @@ namespace CustomPlantClass.Main
         /// Creates bullet skin mappings for plant skins
         /// from the supplied bullet and prefab entries.
         /// </summary>
+        [Obsolete("Upgrade to the latest language version with <LangVersion>latest</LangVersion> in a propertygroup in the csproj and use a collection expression.")]
         public static List<(BulletType, List<GameObject?>)> BulletSkin(params (BulletType, GameObject?[])[] entries)
         {
             var result = new List<(BulletType, List<GameObject?>)>();
@@ -990,11 +991,6 @@ namespace CustomPlantClass.Main
             );
         }
         /// <summary>
-        /// Adds a plant type to the custom ultimate plant set
-        /// so it is recognized as an ultimate plant.
-        /// </summary>
-        public static void AddCustomUltiPlant(PlantType thePlantType) => CustomUltiPlants.Add(thePlantType);
-        /// <summary>
         /// Registers a custom plant and its skin in one call.
         /// Automatically registers TClass in IL2CPP.
         /// </summary>
@@ -1069,182 +1065,6 @@ namespace CustomPlantClass.Main
                 _ => CardLevel.White
             };
         /// <summary>
-        /// Builds formatted almanac text for a plant
-        /// from its introduction and optional details.
-        /// </summary>
-        public static string CreateAlmanacEntry(
-            string introduction,
-            string specialtext = "removeifthisisdefaulted",
-            (string, string) recipe = default,
-            (int damage, float interval) attackinterval = default,
-            (int amount, float interval, string unit) produceinterval = default,
-            string[]? specialeffects = null,
-            (string, string) variantswitch = default,
-            string feature = "removeifthisisdefaulted",
-            string creator = "removeifthisisdefaulted",
-            string usageconditions = "removeifthisisdefaulted",
-            string flavor = "removeifthisisdefaulted")
-        {
-            specialeffects ??= Array.Empty<string>();
-
-            string[] skillNumber =
-            {
-                "①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩",
-                "⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳"
-            };
-
-            var sb = new StringBuilder();
-
-            // Introduction
-            sb.AppendLine(introduction);
-            sb.AppendLine();
-
-            // Special text (blue highlight)
-            if (specialtext != "removeifthisisdefaulted")
-            {
-                sb.AppendLine($"<color=#0000FF>{specialtext}</color>");
-                sb.AppendLine();
-            }
-
-            // Creator
-            if (creator != "removeifthisisdefaulted")
-                sb.AppendLine($"<color=#3D1400>作者：</color><color=red>{creator}</color>");
-
-            // Usage conditions
-            if (usageconditions != "removeifthisisdefaulted")
-                sb.AppendLine($"<color=#3D1400>使用条件：</color><color=red>{usageconditions}</color>");
-
-            // Recipe (optional for infuseable plants)
-            if (recipe != default)
-                sb.AppendLine($"<color=#3D1400>融合配方：</color><color=red>{recipe.Item1}+{recipe.Item2}</color>");
-
-            // Variant switch
-            if (variantswitch != default)
-                sb.AppendLine($"<color=#3D1400>转化配方：</color><color=red>{variantswitch.Item1}←→{variantswitch.Item2}</color>");
-
-            // Attack interval
-            if (attackinterval != default)
-                sb.AppendLine($"<color=#3D1400>伤害：</color><color=red>{attackinterval.damage}/{attackinterval.interval}秒</color>");
-
-            // Produce interval
-            if (produceinterval != default)
-                sb.AppendLine($"<color=#3D1400>生产：</color><color=red>{produceinterval.amount}{produceinterval.unit}/{produceinterval.interval}秒</color>");
-
-            // Feature
-            if (feature != "removeifthisisdefaulted")
-                sb.AppendLine($"<color=#3D1400>特性：</color><color=red>{feature}</color>");
-
-            // Special effects list
-            if (specialeffects.Length > 0)
-            {
-                sb.AppendLine();
-                sb.AppendLine("<color=#3D1400>特点：</color><color=red>");
-                for (int i = 0; i < specialeffects.Length; i++)
-                {
-                    string num = i < skillNumber.Length ? skillNumber[i] : $"({i + 1})";
-                    sb.AppendLine($"{num}{specialeffects[i]}");
-                }
-                sb.AppendLine("</color>");
-            }
-
-            // Flavor text
-            if (flavor != "removeifthisisdefaulted")
-            {
-                sb.AppendLine();
-                sb.AppendLine($"<color=#3D1400>{flavor}</color>");
-            }
-
-            return sb.ToString();
-        }
-        /// <summary>
-        /// Builds formatted almanac text for a plant
-        /// from its introduction and optional details.
-        /// </summary>
-        public static string CreateAlmanacEntry(
-            string introduction,
-            string specialtext = "removeifthisisdefaulted",
-            (string, string) recipe = default,
-            (string damage, float interval) attackinterval = default,
-            (string amount, float interval, string unit) produceinterval = default,
-            string[]? specialeffects = null,
-            (string, string) variantswitch = default,
-            string feature = "removeifthisisdefaulted",
-            string creator = "removeifthisisdefaulted",
-            string usageconditions = "removeifthisisdefaulted",
-            string flavor = "removeifthisisdefaulted")
-        {
-            specialeffects ??= Array.Empty<string>();
-
-            string[] skillNumber =
-            {
-                "①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩",
-                "⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳"
-            };
-
-            var sb = new StringBuilder();
-
-            // Introduction
-            sb.AppendLine(introduction);
-            sb.AppendLine();
-
-            // Special text (blue highlight)
-            if (specialtext != "removeifthisisdefaulted")
-            {
-                sb.AppendLine($"<color=#0000FF>{specialtext}</color>");
-                sb.AppendLine();
-            }
-
-            // Creator
-            if (creator != "removeifthisisdefaulted")
-                sb.AppendLine($"<color=#3D1400>作者：</color><color=red>{creator}</color>");
-
-            // Usage conditions
-            if (usageconditions != "removeifthisisdefaulted")
-                sb.AppendLine($"<color=#3D1400>使用条件：</color><color=red>{usageconditions}</color>");
-
-            // Recipe (optional for infuseable plants)
-            if (recipe != default)
-                sb.AppendLine($"<color=#3D1400>融合配方：</color><color=red>{recipe.Item1}+{recipe.Item2}</color>");
-
-            // Variant switch
-            if (variantswitch != default)
-                sb.AppendLine($"<color=#3D1400>转化配方：</color><color=red>{variantswitch.Item1}←→{variantswitch.Item2}</color>");
-
-            // Attack interval
-            if (attackinterval != default)
-                sb.AppendLine($"<color=#3D1400>伤害：</color><color=red>{attackinterval.damage}/{attackinterval.interval}秒</color>");
-
-            // Produce interval
-            if (produceinterval != default)
-                sb.AppendLine($"<color=#3D1400>生产：</color><color=red>{produceinterval.amount}{produceinterval.unit}/{produceinterval.interval}秒</color>");
-
-            // Feature
-            if (feature != "removeifthisisdefaulted")
-                sb.AppendLine($"<color=#3D1400>特性：</color><color=red>{feature}</color>");
-
-            // Special effects list
-            if (specialeffects.Length > 0)
-            {
-                sb.AppendLine();
-                sb.AppendLine("<color=#3D1400>特点：</color><color=red>");
-                for (int i = 0; i < specialeffects.Length; i++)
-                {
-                    string num = i < skillNumber.Length ? skillNumber[i] : $"({i + 1})";
-                    sb.AppendLine($"{num}{specialeffects[i]}");
-                }
-                sb.AppendLine("</color>");
-            }
-
-            // Flavor text
-            if (flavor != "removeifthisisdefaulted")
-            {
-                sb.AppendLine();
-                sb.AppendLine($"<color=#3D1400>{flavor}</color>");
-            }
-
-            return sb.ToString();
-        }
-        /// <summary>
         /// Registers a chance-based transformation from one plant type
         /// to another using the specified percentage.
         /// </summary>
@@ -1256,6 +1076,27 @@ namespace CustomPlantClass.Main
             AddCustomPlantUpgrade(fromType, toType,
                 (Plant p) => Random.value <= percentChance / 100f);
         }
+
+        /// <summary>
+        /// Registers a plant transformation that succeeds when
+        /// the supplied plant-based condition returns true.
+        /// </summary>
+        public static void AddCustomPlantUpgrade(ID fromType, ID toType, Func<Plant, bool> condition)
+            => replaceList.TryAdd(fromType, (toType, condition));
+
+        /// <summary>
+        /// Registers a plant transformation that succeeds when
+        /// the supplied condition returns true.
+        /// </summary>
+        public static void AddCustomPlantUpgrade(ID fromType, ID toType, Func<bool> condition)
+            => replaceList.TryAdd(fromType, (toType, (Plant p) => condition.Invoke()));
+
+        /// <summary>
+        /// Marks a plant type as supporting Star-Up
+        /// by adding it to the custom Star-Up set.
+        /// </summary>
+        public static void RegisterCustomStarUp(ID thePlantType)
+            => CustomStarUps.Add(thePlantType);
         #endregion
         #region Misc Registration
 
@@ -1284,46 +1125,6 @@ namespace CustomPlantClass.Main
         }
 
         /// <summary>
-        /// Marks a plant type as supporting Star-Up
-        /// by adding it to the custom Star-Up set.
-        /// </summary>
-        public static void RegisterCustomStarUp(ID thePlantType)
-            => CustomStarUps.Add(thePlantType);
-
-        /// <summary>
-        /// Registers a plant transformation that succeeds when
-        /// the supplied plant-based condition returns true.
-        /// </summary>
-        public static void AddCustomPlantUpgrade(ID fromType, ID toType, Func<Plant, bool> condition)
-            => replaceList.TryAdd(fromType, (toType, condition));
-
-        /// <summary>
-        /// Registers a plant transformation that succeeds when
-        /// the supplied condition returns true.
-        /// </summary>
-        public static void AddCustomPlantUpgrade(ID fromType, ID toType, Func<bool> condition)
-            => replaceList.TryAdd(fromType, (toType, (Plant p) => condition.Invoke()));
-
-        /// <summary>
-        /// Registers a custom zombie from its data
-        /// and records its spawn settings.
-        /// </summary>
-        public static ID RegisterCustomZombie<TBase, TClass>(BaseCustomZombieData data) where TBase : Zombie where TClass : MonoBehaviour
-        {
-            CustomCore.RegisterCustomZombie<TBase, TClass>(data.theZombieType, data.Prefab, data.Preview, data.theAtackDamage, data.maxHealth, data.theFirstArmorHealth, data.theSecondArmorHealth);
-            AddCustomZombieSpawnRatio(data.theZombieType, data.SpawnLevel, data.SpawnWeight);
-            zombieDatas.TryAdd(data.theZombieType, data);
-            return data.theZombieType;
-        }
-
-        /// <summary>
-        /// Registers a condition that maps one zombie type to another
-        /// when the source zombie spawns.
-        /// </summary>
-        public static void AddCustomOnZombieSpawnEvent(ID fromType, ID toType, Func<Zombie, bool> condition)
-            => onZombieTypeSpawnActionList.TryAdd(fromType, (toType, condition));
-
-        /// <summary>
         /// Queues an action to run when the game starts,
         /// or runs it immediately if the game has already started.
         /// </summary>
@@ -1342,217 +1143,25 @@ namespace CustomPlantClass.Main
             GameAppInitActions.Add(action);
         }
         #endregion
+        #region zombies
         /// <summary>
-        /// Registers a custom strong ultimate plant and marks it as ultimate
-        /// when necessary, then creates its unlock buff.
+        /// Registers a custom zombie from its data
+        /// and records its spawn settings.
         /// </summary>
-        public static void AddCustomStrongUltimatePlant(
-            ID thePlantType,
-            string BuffDescription,
-            UltiBuff buff1,
-            UltiBuff buff2,
-            BuffBgType bg = default,
-            PlantType? theVariantType = null)
+        public static ID RegisterCustomZombie<TBase, TClass>(BaseCustomZombieData data) where TBase : Zombie where TClass : MonoBehaviour
         {
-            if (!CustomCore.CustomUltimatePlants.Contains(thePlantType))
-                AddCustomUltiPlant(thePlantType);
-            string desc = BuffDescription;
-            int forcedID = CustomCore.CustomBuffStartID + CustomCore.CustomUnlockBuffs.Count;
-            CoreTools.InitBuffDic();
-            int i = CustomCore.CustomBuffStartID + CustomCore.CustomUnlockBuffs.Count;
-            CustomCore.CustomUnlockBuffs.Add(i, (thePlantType, desc, 2000));
-            TravelDictionary.unlocksText.Add((TravelUnlocks)i, desc);
-            CustomCore.CustomBuffCost.Add((BuffType.UnlockPlant, i), 2000);
-            CustomCore.CustomBuffText.Add((BuffType.UnlockPlant, i), desc);
-            CustomCore.CustomBuffIcon.Add((BuffType.UnlockPlant, i), thePlantType);
-            if (!CustomCore.CustomBuffsBg.ContainsKey((BuffType.UnlockPlant, i)))
-                CustomCore.CustomBuffsBg.Add((BuffType.UnlockPlant, i), bg);
-            CustomCore.CustomBuffs.Add((BuffType.UnlockPlant, i), (desc, thePlantType, ZombieType.Nothing));
-            CustomStrongUltimateInfo.TryAdd(thePlantType, (theVariantType, buff1, buff2));
-            //CustomCore.RegisterCustomStrongUltimatePlant(thePlantType, i);
-            /*GameAppInitActions.Add(() =>
-            {
-                TravelDictionary.travelPackages.Add(new TravelPackage
-                {
-                    type = TravelBuffType.UnlockPlant,
-                    buffId = i,
-                    plantType = thePlantType,
-                    unlock = (TravelUnlocks)i
-                });
-            });*/
-            AddGameAppInitAction(() =>
-            {
-                //var nullable = default(Il2CppSystem.Nullable<PlantType>);
-                //if(theVariantType!=null) nullable = new Il2CppSystem.Nullable<PlantType>(theVariantType.Value);
-                // Register mapping
-                TravelDictionary.UnlockToPlant[(TravelUnlocks)i] = thePlantType;
-                TravelDictionary.PlantToUnlock[thePlantType] = (TravelUnlocks)i;
-                TravelDictionary.unlocksText[(TravelUnlocks)i] = desc;
+            CustomCore.RegisterCustomZombie<TBase, TClass>(data.theZombieType, data.Prefab, data.Preview, data.theAtackDamage, data.maxHealth, data.theFirstArmorHealth, data.theSecondArmorHealth);
+            AddCustomZombieSpawnRatio(data.theZombieType, data.SpawnLevel, data.SpawnWeight);
+            zombieDatas.TryAdd(data.theZombieType, data);
+            return data.theZombieType;
+        }
 
-                // Ensure allStrongUltimtePlant is large enough
-                var list = TravelDictionary.allStrongUltimtePlant;
-                while (list.Count <= i)
-                    list.Add(PlantType.Nothing);
-
-                // Assign plant at correct index
-                list[i] = thePlantType;
-            });
-            CustomStrongUltiPlants[(int)thePlantType] = (i, default, desc);
-            CustomTravelUnlocks.Add((TravelUnlocks)i);
-        }
-        #region string formatters
         /// <summary>
-        /// Formats the strong-ultimate upgrade text for an unlocked plant
-        /// and its variant, including their parent plant recipes.
+        /// Registers a condition that maps one zombie type to another
+        /// when the source zombie spawns.
         /// </summary>
-        public static string FormatSPUpgradeBuff(
-            string unlockedPlantName,
-            string baseUltimateName,
-            string parentPlant2Name,
-            string unlockedVariantPlantName,
-            string baseVariantUltimateName
-        )
-        {
-            return "<color=#800080>【SP进化】</color>：\n" +
-                $"<nobr>解锁<color=red>{unlockedPlantName}</color>\n" +
-                $"{baseUltimateName} + {parentPlant2Name}</nobr>\n" +
-                $"<nobr>解锁<color=red>{unlockedVariantPlantName}</color>\n" +
-                $"{baseVariantUltimateName} + {parentPlant2Name}</nobr>\n" +
-                "继承原转换配方";
-        }
-        /// <summary>
-        /// Formats proprietary buff text for a weak or strong ultimate. Can also be used for synergy buffs
-        /// </summary>
-        /// <param name="buffName">the name of the buff</param>
-        /// <param name="basePlantAndEffect">Item1: the name of the base plant, Item2: the effect of the buff on the base plant</param>
-        /// <param name="variantPlantAndEffect">Item1: the name of the variant plant, Item2: the effect of the buff on the variant plant</param>
-        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
-        /// <param name="allowSPInheridence">Set to true if the buff can be partially or fully inherited by sp forms</param>
-        /// <returns></returns>
-        public static string FormatPlantBuff(
-            string buffName,
-            (string,string) basePlantAndEffect,
-            (string,string) variantPlantAndEffect = default,
-            bool isUnlockVariant = false,
-            bool allowSPInheridence = false
-        )
-        {
-            return $"{buffName}：\n"+
-                    (isUnlockVariant && variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
-                    ? $"<nobr>·解锁<color=red>{variantPlantAndEffect.Item1}</color></nobr>\n" : "")+
-                    $"◆<color=red>{basePlantAndEffect.Item1}</color>：{basePlantAndEffect.Item2}\n"+
-                    (variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
-                    ? $"◆<color=red>{variantPlantAndEffect.Item1}</color>：{variantPlantAndEffect.Item2}\n" : "")+
-                    (allowSPInheridence ? "◆进阶形态共享以上效果" : "");
-        }
-        /// <summary>
-        /// Formats upgradable proprietary buff text for a weak or strong ultimate.
-        /// </summary>
-        /// <param name="buffName">the name of the buff</param>
-        /// <param name="basePlantAndEffect">Item1: the name of the base plant, Item2: the effect of the buff on the base plant</param>
-        /// <param name="variantPlantAndEffect">Item1: the name of the variant plant, Item2: the effect of the buff on the variant plant</param>
-        /// <param name="upgradeEffect">Base plant upgrade effect</param>
-        /// <param name="variantUpgradeEffect">Variant upgrade effect</param>
-        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
-        /// <param name="allowSPInheridence">Set to true if the buff can be partially or fully inherited by sp forms</param>
-        /// <returns></returns>
-        public static string FormatUpgradablePlantBuff(
-            string buffName,
-            (string,string) basePlantAndEffect,
-            string upgradeEffect,
-            (string,string) variantPlantAndEffect = default,
-            string variantUpgradeEffect = "",
-            bool isUnlockVariant = false,
-            bool allowSPInheridence = false
-        )
-        {
-            return $"{buffName}：\n"+
-                    (isUnlockVariant && variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
-                    ? $"<nobr>·解锁<color=red>{variantPlantAndEffect.Item1}</color></nobr>\n" : "")+
-                    $"◆<color=red>{basePlantAndEffect.Item1}</color>：{basePlantAndEffect.Item2}\n"+
-                    $"<color=#FF7400>升级</color>：{upgradeEffect}"+
-                    (variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
-                    ? $"◆<color=red>{variantPlantAndEffect.Item1}</color>：{variantPlantAndEffect.Item2}\n"+
-                    $"<color=#FF7400>升级</color>：{variantUpgradeEffect}" : "")+
-                    (allowSPInheridence ? "◆进阶形态共享以上效果" : "");
-        }
-        /// <summary>
-        /// Formats open buff text for a weak or strong ultimate.
-        /// </summary>
-        /// <param name="buffName">the name of the buff</param>
-        /// <param name="effect">the name of the buff</param>
-        /// <param name="variantName">Name of the variant to be unlocked</param>
-        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
-        /// <returns></returns>
-        public static string FormatPlantBuff(
-            string buffName,
-            string effect,
-            string variantName = "",
-            bool isUnlockVariant = false
-        )
-        {
-            return $"{buffName}："+
-                    (isUnlockVariant && !string.IsNullOrWhiteSpace(variantName)
-                    ? $"<nobr>·解锁<color=red>{variantName}</color></nobr>\n" : "")+$"\n{effect}";
-        }
-        /// <summary>
-        /// Formats open buff text for a weak or strong ultimate.
-        /// </summary>
-        /// <param name="buffName">the name of the buff</param>
-        /// <param name="effect">the name of the buff</param>
-        /// <param name="upgradeEffect">Base plant upgrade effect</param>
-        /// <param name="variantName">Name of the variant to be unlocked</param>
-        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
-        /// <returns></returns>
-        public static string FormatUpgradablePlantBuff(
-            string buffName,
-            string effect,
-            string upgradeEffect,
-            string variantName = "",
-            bool isUnlockVariant = false
-        )
-        {
-            return $"{buffName}："+
-                    (isUnlockVariant && !string.IsNullOrWhiteSpace(variantName)
-                    ? $"<nobr>·解锁<color=red>{variantName}</color></nobr>\n" : "")+$"\n{effect}"+
-                    $"<color=#FF7400>升级</color>：{upgradeEffect}";
-        }
-        /// <summary>
-        /// Formats the unlock text for a strong-ultimate plant and its variant,
-        /// including the variant transformation recipe.
-        /// </summary>
-        public static string FormatStrongUltimateUnlockBuff
-        (
-            string unlockedPlantName,
-            string basePlant1,
-            string baseplant2,
-            string unlockedVariantPlantName,
-            string variantToBase,
-            string baseToVariant
-        )
-        {
-            return $"<nobr>解锁<color=red>{unlockedPlantName}</color>\n" +
-                    $"{basePlant1}+{baseplant2}</nobr>\n" +
-                    $"<nobr>解锁<color=red>{unlockedVariantPlantName}</color></nobr>\n" +
-                    $"<nobr>{variantToBase}←→{baseToVariant}</nobr>";
-
-        }
-        /// <summary>
-        /// Formats the unlock text for a strong-ultimate plant
-        /// and its two parent plants.
-        /// </summary>
-        public static string FormatStrongUltimateUnlockBuff
-        (
-            string unlockedPlantName,
-            string basePlant1,
-            string baseplant2
-        )
-        {
-            return $"<nobr>解锁<color=red>{unlockedPlantName}</color>\n" +
-                    $"{basePlant1}+{baseplant2}</nobr>";
-
-        }
-        #endregion
+        public static void AddCustomOnZombieSpawnEvent(ID fromType, ID toType, Func<Zombie, bool> condition)
+            => onZombieTypeSpawnActionList.TryAdd(fromType, (toType, condition));
         /// <summary>
         /// Registers a custom level 4 zombie based on a level 3 type
         /// and assigns its spawn level and weight.
@@ -1564,116 +1173,9 @@ namespace CustomPlantClass.Main
             return theZombieType;
         }
         /// <summary>
-        /// Registers a custom weak ultimate plant and its optional variant
-        /// and marks the involved types as ultimate when necessary.
-        /// </summary>
-        public static void AddCustomWeakUltimatePlant(ID thePlantType, bool isVariant = true, PlantType theVariantType = PlantType.Nothing, Func<bool> canUnlock = null!)
-        {
-            if (!CustomCore.CustomUltimatePlants.Contains(thePlantType)) AddCustomUltiPlant(thePlantType);
-            CustomWeakUltiPlants.Add(thePlantType, false);
-            if (isVariant && theVariantType != PlantType.Nothing && !CustomCore.CustomBanMix.ContainsKey(theVariantType))
-            {
-                CustomWeakUltiPlants.Add((int)theVariantType, true);
-                if (canUnlock == null) canUnlock = () => true;
-                if (!CustomCore.CustomUltimatePlants.Contains(theVariantType)) AddCustomUltiPlant(theVariantType);
-                CustomCore.RegisterCustomBanMix(theVariantType, canUnlock, null, () => InGameText.Instance.ShowText("该配方需要抽取", 3f));
-            }
-        }
-        /// <summary>
-        /// Registers a custom weak ultimate plant
-        /// and marks its type as ultimate when necessary.
-        /// </summary>
-        public static void AddCustomWeakUltimatePlant(ID thePlantType, bool isVariant = false)
-        {
-            if (!CustomCore.CustomUltimatePlants.Contains(thePlantType)) AddCustomUltiPlant(thePlantType);
-            CustomWeakUltiPlants.Add(thePlantType, isVariant);
-        }
-        /*
-        public static BuffID AddCustomWeakUltimateBuff(ID thePlantType, string desc, BuffID buff1, BuffID buff2, BuffBgType bg = default)
-        {
-            BuffID id=Compatibility.CustomCore_Old.RegisterCustomBuff(desc,BuffType.UnlockPlant,()=>Lawnf.TravelAdvanced(buff1) && Lawnf.TravelAdvanced(buff2),2000,thePlantType,1,bg);
-            CustomCore.RegisterCustomBanMix(thePlantType, ()=>Utils.EnableTravelPlant() || Lawnf.TravelAdvanced(id), null, )
-        }
-        */
-        /// <summary>
-        /// Adds a zombie type to the custom spawn list
-        /// for the specified level.
-        /// </summary>
-        public static void AddZombieToLevel(LevelType theLevelType, int theLevelID, ZombieType theZombieType)
-        {
-            var key = (theLevelType, theLevelID);
-            if (AddedZombiesInLevel.ContainsKey(key))
-            {
-                AddedZombiesInLevel[key].Add(theZombieType);
-            }
-            else
-            {
-                AddedZombiesInLevel[key] = new([theZombieType]);
-            }
-        }
-        #region Grid Items
-
-        /// <summary>
-        /// Registers a custom grid item with a specified base type
-        /// and custom component class.
-        /// </summary>
-        public static GridItemType RegisterCustomGridItem<TBase, TClass>(BaseCustomGridItemData data) where TBase : GridItem where TClass : MonoBehaviour
-        {
-            EnsureGameNotStarted();
-            data.Prefab.AddComponent<TClass>();
-            return RegisterCustomGridItem<TBase>(data);
-        }
-
-        /// <summary>
-        /// Registers a custom grid item with a custom component class
-        /// and the default grid item base type.
-        /// </summary>
-        public static GridItemType RegisterCustomGridItemWithType<TClass>(BaseCustomGridItemData data) where TClass : MonoBehaviour
-        {
-            EnsureGameNotStarted();
-            data.Prefab.AddComponent<TClass>();
-            return RegisterCustomGridItem(data);
-        }
-
-        /// <summary>
-        /// Registers a custom grid item from its data
-        /// using the default grid item base type.
-        /// </summary>
-        public static GridItemType RegisterCustomGridItem(BaseCustomGridItemData data)
-        {
-            EnsureGameNotStarted();
-            return RegisterCustomGridItem<GridItem>(data);
-        }
-
-        /// <summary>
-        /// Registers a custom grid item from its data
-        /// using the specified grid item base type.
-        /// </summary>
-        public static GridItemType RegisterCustomGridItem<TBase>(BaseCustomGridItemData data) where TBase : GridItem
-        {
-            EnsureGameNotStarted();
-            GameObject gameObject = data.Prefab;
-            if (!gameObject.TryGetComponent<GridItem>(out _)) gameObject.AddComponent<TBase>();
-            GridItemType id = data.type.ToGridItemType();
-            AddGameStartAction(() => GameAPP.resourcesManager.gridItemPrefabs[id] = gameObject);
-            CustomGridItemTypes.Add(data.type.id);
-            return id;
-        }
-        #endregion
-        /// <summary>
-        /// Verifies that registration is still allowed
-        /// and throws if the game has already started.
-        /// </summary>
-        public static void EnsureGameNotStarted()
-        {
-            if (IsGameStarted)
-                throw new InvalidOperationException("Can't do this after game start!");
-        }
-        /// <summary>
         /// Registers three ultimate zombie tiers without descriptions.
-        /// This legacy overload is obsolete.
         /// </summary>
-        [Obsolete]
+        [Obsolete("Out of order, a fix is coming")]
         public static void AddLevelZombie(ZombieType A, ZombieType B, ZombieType C, ZombieType B2 = ZombieType.Nothing, ZombieType C2 = ZombieType.Nothing)
         {
             EnsureGameNotStarted();
@@ -1704,6 +1206,7 @@ namespace CustomPlantClass.Main
         /// Registers ultimate zombie tiers, their descriptions,
         /// and whether they should be included in water levels.
         /// </summary>
+        [Obsolete("Out of order, a fix is coming")]
         public static void AddLevelZombie(
             ZombieType A,
             string A_Desc,
@@ -1763,9 +1266,376 @@ namespace CustomPlantClass.Main
         }
 
         /// <summary>
+        /// Registers a custom zombie's spawn level
+        /// and its relative selection weight.
+        /// </summary>
+        public static void AddCustomZombieSpawnRatio(ID theZombieType, int level, int weight)
+        {
+            if (!CustomZombieSpawns.TryAdd(theZombieType, (level, weight)))
+            {
+                ModLogger.LogError("Duplicate zombie type in spawn ratio: " + (int)theZombieType);
+            }
+        }
+        /// <summary>
+        /// Adds a zombie type to the custom spawn list
+        /// for the specified level.
+        /// </summary>
+        public static void AddZombieToLevel(LevelType theLevelType, int theLevelID, ZombieType theZombieType)
+        {
+            var key = (theLevelType, theLevelID);
+            if (AddedZombiesInLevel.ContainsKey(key))
+            {
+                AddedZombiesInLevel[key].Add(theZombieType);
+            }
+            else
+            {
+                AddedZombiesInLevel[key] = new([theZombieType]);
+            }
+        }
+        #endregion
+        #region obsolete
+        /// <summary>
+        /// Builds formatted almanac text for a plant
+        /// from its introduction and optional details.
+        /// </summary>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string CreateAlmanacEntry(
+            string introduction,
+            string specialtext = "removeifthisisdefaulted",
+            (string, string) recipe = default,
+            (int damage, float interval) attackinterval = default,
+            (int amount, float interval, string unit) produceinterval = default,
+            string[]? specialeffects = null,
+            (string, string) variantswitch = default,
+            string feature = "removeifthisisdefaulted",
+            string creator = "removeifthisisdefaulted",
+            string usageconditions = "removeifthisisdefaulted",
+            string flavor = "removeifthisisdefaulted")
+        {
+            specialeffects ??= Array.Empty<string>();
+
+            string[] skillNumber =
+            [
+                "①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩",
+                "⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳"
+            ];
+
+            var sb = new StringBuilder();
+
+            // Introduction
+            sb.AppendLine(introduction);
+            sb.AppendLine();
+
+            // Special text (blue highlight)
+            if (specialtext != "removeifthisisdefaulted")
+            {
+                sb.AppendLine($"<color=#0000FF>{specialtext}</color>");
+                sb.AppendLine();
+            }
+
+            // Creator
+            if (creator != "removeifthisisdefaulted")
+                sb.AppendLine($"<color=#3D1400>作者：</color><color=red>{creator}</color>");
+
+            // Usage conditions
+            if (usageconditions != "removeifthisisdefaulted")
+                sb.AppendLine($"<color=#3D1400>使用条件：</color><color=red>{usageconditions}</color>");
+
+            // Recipe (optional for infuseable plants)
+            if (recipe != default)
+                sb.AppendLine($"<color=#3D1400>融合配方：</color><color=red>{recipe.Item1}+{recipe.Item2}</color>");
+
+            // Variant switch
+            if (variantswitch != default)
+                sb.AppendLine($"<color=#3D1400>转化配方：</color><color=red>{variantswitch.Item1}←→{variantswitch.Item2}</color>");
+
+            // Attack interval
+            if (attackinterval != default)
+                sb.AppendLine($"<color=#3D1400>伤害：</color><color=red>{attackinterval.damage}/{attackinterval.interval}秒</color>");
+
+            // Produce interval
+            if (produceinterval != default)
+                sb.AppendLine($"<color=#3D1400>生产：</color><color=red>{produceinterval.amount}{produceinterval.unit}/{produceinterval.interval}秒</color>");
+
+            // Feature
+            if (feature != "removeifthisisdefaulted")
+                sb.AppendLine($"<color=#3D1400>特性：</color><color=red>{feature}</color>");
+
+            // Special effects list
+            if (specialeffects.Length > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("<color=#3D1400>特点：</color><color=red>");
+                for (int i = 0; i < specialeffects.Length; i++)
+                {
+                    string num = i < skillNumber.Length ? skillNumber[i] : $"({i + 1})";
+                    sb.AppendLine($"{num}{specialeffects[i]}");
+                }
+                sb.AppendLine("</color>");
+            }
+
+            // Flavor text
+            if (flavor != "removeifthisisdefaulted")
+            {
+                sb.AppendLine();
+                sb.AppendLine($"<color=#3D1400>{flavor}</color>");
+            }
+
+            return sb.ToString();
+        }
+        /// <summary>
+        /// Builds formatted almanac text for a plant
+        /// from its introduction and optional details.
+        /// </summary>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string CreateAlmanacEntry(
+            string introduction,
+            string specialtext = "removeifthisisdefaulted",
+            (string, string) recipe = default,
+            (string damage, float interval) attackinterval = default,
+            (string amount, float interval, string unit) produceinterval = default,
+            string[]? specialeffects = null,
+            (string, string) variantswitch = default,
+            string feature = "removeifthisisdefaulted",
+            string creator = "removeifthisisdefaulted",
+            string usageconditions = "removeifthisisdefaulted",
+            string flavor = "removeifthisisdefaulted")
+        {
+            specialeffects ??= Array.Empty<string>();
+
+            string[] skillNumber =
+            [
+                "①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩",
+                "⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳"
+            ];
+
+            var sb = new StringBuilder();
+
+            // Introduction
+            sb.AppendLine(introduction);
+            sb.AppendLine();
+
+            // Special text (blue highlight)
+            if (specialtext != "removeifthisisdefaulted")
+            {
+                sb.AppendLine($"<color=#0000FF>{specialtext}</color>");
+                sb.AppendLine();
+            }
+
+            // Creator
+            if (creator != "removeifthisisdefaulted")
+                sb.AppendLine($"<color=#3D1400>作者：</color><color=red>{creator}</color>");
+
+            // Usage conditions
+            if (usageconditions != "removeifthisisdefaulted")
+                sb.AppendLine($"<color=#3D1400>使用条件：</color><color=red>{usageconditions}</color>");
+
+            // Recipe (optional for infuseable plants)
+            if (recipe != default)
+                sb.AppendLine($"<color=#3D1400>融合配方：</color><color=red>{recipe.Item1}+{recipe.Item2}</color>");
+
+            // Variant switch
+            if (variantswitch != default)
+                sb.AppendLine($"<color=#3D1400>转化配方：</color><color=red>{variantswitch.Item1}←→{variantswitch.Item2}</color>");
+
+            // Attack interval
+            if (attackinterval != default)
+                sb.AppendLine($"<color=#3D1400>伤害：</color><color=red>{attackinterval.damage}/{attackinterval.interval}秒</color>");
+
+            // Produce interval
+            if (produceinterval != default)
+                sb.AppendLine($"<color=#3D1400>生产：</color><color=red>{produceinterval.amount}{produceinterval.unit}/{produceinterval.interval}秒</color>");
+
+            // Feature
+            if (feature != "removeifthisisdefaulted")
+                sb.AppendLine($"<color=#3D1400>特性：</color><color=red>{feature}</color>");
+
+            // Special effects list
+            if (specialeffects.Length > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("<color=#3D1400>特点：</color><color=red>");
+                for (int i = 0; i < specialeffects.Length; i++)
+                {
+                    string num = i < skillNumber.Length ? skillNumber[i] : $"({i + 1})";
+                    sb.AppendLine($"{num}{specialeffects[i]}");
+                }
+                sb.AppendLine("</color>");
+            }
+
+            // Flavor text
+            if (flavor != "removeifthisisdefaulted")
+            {
+                sb.AppendLine();
+                sb.AppendLine($"<color=#3D1400>{flavor}</color>");
+            }
+
+            return sb.ToString();
+        }
+        /// <summary>
+        /// Formats the strong-ultimate upgrade text for an unlocked plant
+        /// and its variant, including their parent plant recipes.
+        /// </summary>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string FormatSPUpgradeBuff(
+            string unlockedPlantName,
+            string baseUltimateName,
+            string parentPlant2Name,
+            string unlockedVariantPlantName,
+            string baseVariantUltimateName
+        )
+        {
+            return "<color=#800080>【SP进化】</color>：\n" +
+                $"<nobr>解锁<color=red>{unlockedPlantName}</color>\n" +
+                $"{baseUltimateName} + {parentPlant2Name}</nobr>\n" +
+                $"<nobr>解锁<color=red>{unlockedVariantPlantName}</color>\n" +
+                $"{baseVariantUltimateName} + {parentPlant2Name}</nobr>\n" +
+                "继承原转换配方";
+        }
+        /// <summary>
+        /// Formats proprietary buff text for a weak or strong ultimate. Can also be used for synergy buffs
+        /// </summary>
+        /// <param name="buffName">the name of the buff</param>
+        /// <param name="basePlantAndEffect">Item1: the name of the base plant, Item2: the effect of the buff on the base plant</param>
+        /// <param name="variantPlantAndEffect">Item1: the name of the variant plant, Item2: the effect of the buff on the variant plant</param>
+        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+        /// <param name="allowSPInheridence">Set to true if the buff can be partially or fully inherited by sp forms</param>
+        /// <returns></returns>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string FormatPlantBuff(
+            string buffName,
+            (string,string) basePlantAndEffect,
+            (string,string) variantPlantAndEffect = default,
+            bool isUnlockVariant = false,
+            bool allowSPInheridence = false
+        )
+        {
+            return $"{buffName}：\n"+
+                    (isUnlockVariant && variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
+                    ? $"<nobr>·解锁<color=red>{variantPlantAndEffect.Item1}</color></nobr>\n" : "")+
+                    $"◆<color=red>{basePlantAndEffect.Item1}</color>：{basePlantAndEffect.Item2}\n"+
+                    (variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
+                    ? $"◆<color=red>{variantPlantAndEffect.Item1}</color>：{variantPlantAndEffect.Item2}\n" : "")+
+                    (allowSPInheridence ? "◆进阶形态共享以上效果" : "");
+        }
+        /// <summary>
+        /// Formats upgradable proprietary buff text for a weak or strong ultimate.
+        /// </summary>
+        /// <param name="buffName">the name of the buff</param>
+        /// <param name="basePlantAndEffect">Item1: the name of the base plant, Item2: the effect of the buff on the base plant</param>
+        /// <param name="variantPlantAndEffect">Item1: the name of the variant plant, Item2: the effect of the buff on the variant plant</param>
+        /// <param name="upgradeEffect">Base plant upgrade effect</param>
+        /// <param name="variantUpgradeEffect">Variant upgrade effect</param>
+        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+        /// <param name="allowSPInheridence">Set to true if the buff can be partially or fully inherited by sp forms</param>
+        /// <returns></returns>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string FormatUpgradablePlantBuff(
+            string buffName,
+            (string,string) basePlantAndEffect,
+            string upgradeEffect,
+            (string,string) variantPlantAndEffect = default,
+            string variantUpgradeEffect = "",
+            bool isUnlockVariant = false,
+            bool allowSPInheridence = false
+        )
+        {
+            return $"{buffName}：\n"+
+                    (isUnlockVariant && variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
+                    ? $"<nobr>·解锁<color=red>{variantPlantAndEffect.Item1}</color></nobr>\n" : "")+
+                    $"◆<color=red>{basePlantAndEffect.Item1}</color>：{basePlantAndEffect.Item2}\n"+
+                    $"<color=#FF7400>升级</color>：{upgradeEffect}"+
+                    (variantPlantAndEffect != default && !string.IsNullOrWhiteSpace(variantPlantAndEffect.Item1)
+                    ? $"◆<color=red>{variantPlantAndEffect.Item1}</color>：{variantPlantAndEffect.Item2}\n"+
+                    $"<color=#FF7400>升级</color>：{variantUpgradeEffect}" : "")+
+                    (allowSPInheridence ? "◆进阶形态共享以上效果" : "");
+        }
+        /// <summary>
+        /// Formats open buff text for a weak or strong ultimate.
+        /// </summary>
+        /// <param name="buffName">the name of the buff</param>
+        /// <param name="effect">the name of the buff</param>
+        /// <param name="variantName">Name of the variant to be unlocked</param>
+        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+        /// <returns></returns>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string FormatPlantBuff(
+            string buffName,
+            string effect,
+            string variantName = "",
+            bool isUnlockVariant = false
+        )
+        {
+            return $"{buffName}："+
+                    (isUnlockVariant && !string.IsNullOrWhiteSpace(variantName)
+                    ? $"<nobr>·解锁<color=red>{variantName}</color></nobr>\n" : "")+$"\n{effect}";
+        }
+        /// <summary>
+        /// Formats open buff text for a weak or strong ultimate.
+        /// </summary>
+        /// <param name="buffName">the name of the buff</param>
+        /// <param name="effect">the name of the buff</param>
+        /// <param name="upgradeEffect">Base plant upgrade effect</param>
+        /// <param name="variantName">Name of the variant to be unlocked</param>
+        /// <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+        /// <returns></returns>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string FormatUpgradablePlantBuff(
+            string buffName,
+            string effect,
+            string upgradeEffect,
+            string variantName = "",
+            bool isUnlockVariant = false
+        )
+        {
+            return $"{buffName}："+
+                    (isUnlockVariant && !string.IsNullOrWhiteSpace(variantName)
+                    ? $"<nobr>·解锁<color=red>{variantName}</color></nobr>\n" : "")+$"\n{effect}"+
+                    $"<color=#FF7400>升级</color>：{upgradeEffect}";
+        }
+        /// <summary>
+        /// Formats the unlock text for a strong-ultimate plant and its variant,
+        /// including the variant transformation recipe.
+        /// </summary>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string FormatStrongUltimateUnlockBuff
+        (
+            string unlockedPlantName,
+            string basePlant1,
+            string baseplant2,
+            string unlockedVariantPlantName,
+            string variantToBase,
+            string baseToVariant
+        )
+        {
+            return $"<nobr>解锁<color=red>{unlockedPlantName}</color>\n" +
+                    $"{basePlant1}+{baseplant2}</nobr>\n" +
+                    $"<nobr>解锁<color=red>{unlockedVariantPlantName}</color></nobr>\n" +
+                    $"<nobr>{variantToBase}←→{baseToVariant}</nobr>";
+
+        }
+        /// <summary>
+        /// Formats the unlock text for a strong-ultimate plant
+        /// and its two parent plants.
+        /// </summary>
+        [Obsolete("Use the one in StringFormatter")]
+        public static string FormatStrongUltimateUnlockBuff
+        (
+            string unlockedPlantName,
+            string basePlant1,
+            string baseplant2
+        )
+        {
+            return $"<nobr>解锁<color=red>{unlockedPlantName}</color>\n" +
+                    $"{basePlant1}+{baseplant2}</nobr>";
+
+        }
+
+        /// <summary>
         /// Formats a rogue zombie description using health and attack
         /// classifications from the corresponding enums.
         /// </summary>
+        [Obsolete("Use the one in StringFormatter")]
         public static string RogueZombieTextFormatter(string name, int level, RogueZombieHealth healthDesc, RogueZombieAttack attackDesc, string special)
         => RogueZombieTextFormatter
         (
@@ -1797,21 +1667,144 @@ namespace CustomPlantClass.Main
         /// Formats a rogue zombie description from explicit health
         /// and attack description strings.
         /// </summary>
+        [Obsolete("Use the one in StringFormatter")]
         public static string RogueZombieTextFormatter(string name, int level, string healthDesc, string attackDesc, string special)
         => $"{name?.Trim()}\n僵尸等级：{level}\n韧性：{healthDesc?.Trim()}\n攻击力：{attackDesc?.Trim()}\n特点：{special?.Trim()}\n";
-
+        #endregion
+        #region Ultimate plants
         /// <summary>
-        /// Registers a custom zombie's spawn level
-        /// and its relative selection weight.
+        /// Adds a plant type to the custom ultimate plant set
+        /// so it is recognized as an ultimate plant.
         /// </summary>
-        public static void AddCustomZombieSpawnRatio(ID theZombieType, int level, int weight)
+        public static void AddCustomUltiPlant(PlantType thePlantType) => CustomUltiPlants.Add(thePlantType);
+        /// <summary>
+        /// Registers a custom strong ultimate plant and marks it as ultimate
+        /// when necessary, then creates its unlock buff.
+        /// </summary>
+        public static void AddCustomStrongUltimatePlant(
+            ID thePlantType,
+            string BuffDescription,
+            UltiBuff buff1,
+            UltiBuff buff2,
+            BuffBgType bg = default,
+            PlantType? theVariantType = null)
         {
-            if (!CustomZombieSpawns.TryAdd(theZombieType, (level, weight)))
+            if (!CustomCore.CustomUltimatePlants.Contains(thePlantType) && !CustomUltiPlants.Contains(thePlantType))
+                AddCustomUltiPlant(thePlantType);
+            BuffID buff = CustomCore.RegisterCustomBuff(BuffDescription,BuffType.UnlockPlant,()=>TravelStore.Instance != null,5000,thePlantType,1,bg);
+            CustomStrongUltimateInfo.TryAdd(thePlantType, (theVariantType, buff1, buff2));
+            AddGameAppInitAction(() =>
             {
-                ModLogger.LogError("Duplicate zombie type in spawn ratio: " + (int)theZombieType);
+                //var nullable = default(Il2CppSystem.Nullable<PlantType>);
+                //if(theVariantType!=null) nullable = new Il2CppSystem.Nullable<PlantType>(theVariantType.Value);
+                // Register mapping
+                TravelDictionary.UnlockToPlant[buff] = thePlantType;
+                TravelDictionary.PlantToUnlock[thePlantType] = buff;
+                TravelDictionary.unlocksText[buff] = BuffDescription;
+
+                // Ensure allStrongUltimtePlant is large enough
+                var list = TravelDictionary.allStrongUltimtePlant;
+                while (list.Count <= buff)
+                    list.Add(PlantType.Nothing);
+
+                // Assign plant at correct index
+                list[buff] = thePlantType;
+            });
+            CustomStrongUltiPlants[(int)thePlantType] = (buff, default, BuffDescription);
+            CustomTravelUnlocks.Add(buff);
+        }
+        /// <summary>
+        /// Registers a custom weak ultimate plant and its optional variant
+        /// and marks the involved types as ultimate when necessary.
+        /// </summary>
+        public static void AddCustomWeakUltimatePlant(ID thePlantType, bool isVariant = true, PlantType theVariantType = PlantType.Nothing, Func<bool> canUnlock = null!)
+        {
+            if (!CustomCore.CustomUltimatePlants.Contains(thePlantType)) AddCustomUltiPlant(thePlantType);
+            CustomWeakUltiPlants.Add(thePlantType, false);
+            if (isVariant && theVariantType != PlantType.Nothing && !CustomCore.CustomBanMix.ContainsKey(theVariantType))
+            {
+                CustomWeakUltiPlants.Add((int)theVariantType, true);
+                if (canUnlock == null) canUnlock = () => true;
+                if (!CustomCore.CustomUltimatePlants.Contains(theVariantType)) AddCustomUltiPlant(theVariantType);
+                CustomCore.RegisterCustomBanMix(theVariantType, canUnlock, null, () => InGameText.Instance.ShowText("该配方需要抽取", 3f));
             }
         }
+        /// <summary>
+        /// Registers a custom weak ultimate plant
+        /// and marks its type as ultimate when necessary.
+        /// </summary>
+        public static void AddCustomWeakUltimatePlant(ID thePlantType, bool isVariant = false)
+        {
+            if (!CustomCore.CustomUltimatePlants.Contains(thePlantType)) AddCustomUltiPlant(thePlantType);
+            CustomWeakUltiPlants.Add(thePlantType, isVariant);
+        }
+        #endregion
+        /*
+        public static BuffID AddCustomWeakUltimateBuff(ID thePlantType, string desc, BuffID buff1, BuffID buff2, BuffBgType bg = default)
+        {
+            BuffID id=Compatibility.CustomCore_Old.RegisterCustomBuff(desc,BuffType.UnlockPlant,()=>Lawnf.TravelAdvanced(buff1) && Lawnf.TravelAdvanced(buff2),2000,thePlantType,1,bg);
+            CustomCore.RegisterCustomBanMix(thePlantType, ()=>Utils.EnableTravelPlant() || Lawnf.TravelAdvanced(id), null, )
+        }
+        */
+        #region Grid Items
 
+        /// <summary>
+        /// Registers a custom grid item with a specified base type
+        /// and custom component class.
+        /// </summary>
+        public static GridItemType RegisterCustomGridItem<TBase, TClass>(BaseCustomGridItemData data) where TBase : GridItem where TClass : MonoBehaviour
+        {
+            EnsureGameNotStarted();
+            data.Prefab.AddComponent<TClass>();
+            return RegisterCustomGridItem<TBase>(data);
+        }
+
+        /// <summary>
+        /// Registers a custom grid item with a custom component class
+        /// and the default grid item base type.
+        /// </summary>
+        public static GridItemType RegisterCustomGridItemWithType<TClass>(BaseCustomGridItemData data) where TClass : MonoBehaviour
+        {
+            EnsureGameNotStarted();
+            data.Prefab.AddComponent<TClass>();
+            return RegisterCustomGridItem(data);
+        }
+
+        /// <summary>
+        /// Registers a custom grid item from its data
+        /// using the default grid item base type.
+        /// </summary>
+        public static GridItemType RegisterCustomGridItem(BaseCustomGridItemData data)
+        {
+            EnsureGameNotStarted();
+            return RegisterCustomGridItem<GridItem>(data);
+        }
+
+        /// <summary>
+        /// Registers a custom grid item from its data
+        /// using the specified grid item base type.
+        /// </summary>
+        public static GridItemType RegisterCustomGridItem<TBase>(BaseCustomGridItemData data) where TBase : GridItem
+        {
+            EnsureGameNotStarted();
+            GameObject gameObject = data.Prefab;
+            if (!gameObject.TryGetComponent<GridItem>(out _)) gameObject.AddComponent<TBase>();
+            GridItemType id = data.type;
+            AddGameStartAction(() => GameAPP.resourcesManager.gridItemPrefabs[id] = gameObject);
+            CustomGridItemTypes.Add(data.type.id);
+            return id;
+        }
+        #endregion
+        /// <summary>
+        /// Verifies that registration is still allowed
+        /// and throws if the game has already started.
+        /// </summary>
+        public static void EnsureGameNotStarted()
+        {
+            if (IsGameStarted)
+                throw new InvalidOperationException("Can't do this after game start!");
+        }
+        #region Custom items
         /// <summary>
         /// 
         /// </summary>
@@ -1843,6 +1836,7 @@ namespace CustomPlantClass.Main
             prefab.AddComponent<TClass>();
             CustomBuckets.TryAdd(id,prefab);
         }
+        #endregion
     }
 
     /// <summary>

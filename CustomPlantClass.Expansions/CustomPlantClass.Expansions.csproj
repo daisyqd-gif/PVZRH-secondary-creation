@@ -13,6 +13,7 @@
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
     <LangVersion>latest</LangVersion>
+    <DocumentationFile>$(MSBuildThisFileDirectory)..\Build\net6.0\CustomPlantClass.Expansions.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

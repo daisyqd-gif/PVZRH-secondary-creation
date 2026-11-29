@@ -8,6 +8,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using Random = UnityEngine.Random;
 using CustomPlantClass.CustomizeLib;
+using CustomPlantClass.Compatibility;
 namespace SuperCherryGatling_RS
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]

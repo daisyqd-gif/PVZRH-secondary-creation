@@ -225,7 +225,7 @@ namespace UltimateSniper
             CustomCore.RegisterCustomBullet<Bullet_dragonFlame>(Skin_Bullet_dragonFlame, assetBundle.GetAsset<GameObject>("Bullet_cherryPea_ultimate"));
             //CustomCore.RegisterCustomBullet<Bullet_superCherry, UltimateExplosivePea>(UltimateExplosivePea.BULLET_ID, assetBundle.GetAsset<GameObject>("Bullet_cherryPea_ultimate_explosive"));
 
-            CustomCore.RegisterCustomBullet<Bullet_pea, FlamePea>(BType_Flame, assetBundle.GetAsset<GameObject>("Bullet_flamePea"));
+            CustomCore.RegisterCustomBullet<Bullet_sword, FlamePea>(BType_Flame, assetBundle.GetAsset<GameObject>("Bullet_flamePea"));
             CustomCore.RegisterCustomBullet<Bullet_sword, FlamePea>(BType_FireFlame, assetBundle.GetAsset<GameObject>("Bullet_flamePea_fire"));
             CustomCore.RegisterCustomBullet<Bullet_sword, FlamePea_Explosive>(BType_Explode, assetBundle.GetAsset<GameObject>("Bullet_flamePea_Star"));
             #endregion
@@ -257,8 +257,8 @@ namespace UltimateSniper
         }
         public override void InitializeBuffs()
         {
-            Buff0 = CustomCore.RegisterCustomBuff(DataMgr.FormatPlantBuff("星火燎原 II",("究极炽焰机枪","灼烧范围提升至3×3，灼烧值上限×3"),("究极炽焰狙击射手","同样效果")), BuffType.UltimateBuff, () => true, 3000, UFlameGatling, 1, BuffBgType.Day);
-            Buff1 = CustomCore.RegisterCustomBuff(DataMgr.FormatPlantBuff("飞沙走石",("究极炽焰机枪","赤焰陨星的留下的子弹数量×3，所有子弹伤害×3，当充能超过200时究极炽焰机枪将使用75充能召唤2个赤焰陨星"),("究极炽焰狙击射手","头像照要求 / 2")), BuffType.UltimateBuff, () => true, 3000, UFlameGatling, 1, BuffBgType.Day);
+            Buff0 = CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("星火燎原 II",("究极炽焰机枪","灼烧范围提升至3×3，灼烧值上限×3"),("究极炽焰狙击射手","同样效果")), BuffType.UltimateBuff, () => true, 3000, UFlameGatling, 1, BuffBgType.Day);
+            Buff1 = CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("飞沙走石",("究极炽焰机枪","赤焰陨星的留下的子弹数量×3，所有子弹伤害×3，当充能超过200时究极炽焰机枪将使用75充能召唤2个赤焰陨星"),("究极炽焰狙击射手","头像照要求 / 2")), BuffType.UltimateBuff, () => true, 3000, UFlameGatling, 1, BuffBgType.Day);
             (Buff_Curse, Buff2, BaseBuff wildfire1) = RegistryHelper.RegisterCustomCurseBuff("山火", "子弹失去传送效果。当灼烧造成100万伤害时， 反转诅咒。", "灼烧将传播", UFlameGatling, (p) => p.shootingCurse >= 1_000_000);
             (AdvBuff _, BaseBuff Buff1_2) = RegistryHelper.RegisterCustomQualitativeChangeBuff("飞沙走石", "究极炽焰机枪赤焰陨星的留下的子弹数量×3，所有子弹伤害×3，当充能超过200时究极炽焰机枪将使用75充能召唤2个赤焰陨星", UFlameGatling, () => TravelMgr.Instance.GetNormalBuff(Buff1));
             BaseBuff uBuff = RegistryHelper.MakeBuffType(new CustomRogueShootingBuff()

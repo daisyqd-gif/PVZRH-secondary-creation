@@ -1,3 +1,4 @@
+using CustomPlantClass.Compatibility;
 using CustomPlantClass.Main;
 using UnityEngine;
 

@@ -14,6 +14,9 @@
   <Folder Name="/CustomPlantClass.RogueShootingManager/">
     <Project Path="CustomPlantClass.RogueShootingManager/CustomPlantClass.RogueShootingManager.csproj" />
   </Folder>
+  <Folder Name="/CustomizelibSkinFix/">
+    <Project Path="CustomizelibSkinFix/CustomizelibSkinFix.csproj" />
+  </Folder>
   <Folder Name="/CustomPlantClass.CustomizeLib.BepInEx/">
     <Project Path="CustomPlantClass.CustomizeLib.BepInEx/CustomPlantClass.CustomizeLib.BepInEx.csproj" />
   </Folder>
@@ -28,6 +31,12 @@
   </Folder>
   <Folder Name="/EvilSuperGatling/">
     <Project Path="EvilSuperGatling/EvilSuperGatling.csproj" />
+  </Folder>
+  <Folder Name="/LotteryLevelImprovements/">
+    <Project Path="LotteryLevelImprovements/LotteryLevelImprovements.csproj" />
+  </Folder>
+  <Folder Name="/LanternSniper/">
+    <Project Path="LanternSniper/LanternSniper.csproj" />
   </Folder>
   <!--<Folder Name="/FixCards.Bepinex/">
     <Project Path="FixCards.Bepinex/ClickCardFix.csproj" />
@@ -107,38 +116,87 @@
   <Folder Name="/VIPGoldenMelon/">
     <Project Path="VIPGoldenMelon/VIPGoldenMelon.Bepinex.csproj" />
   </Folder>
-  <!--<Project Path="CustomLevelLoader/CustomLevelLoader.csproj" />-->
-  <Project Path="CustomPlantClass.Main.BulletBehaviour/CustomPlantClass.Main.BulletBehaviour.csproj" />
-  <Project Path="CustomPlantClass.Networking/CustomPlantClass.Networking.csproj" />
-  <Project Path="CustomPlantClass.Runtime.CSharp/CustomPlantClass.Runtime.CSharp.csproj" />
-  <Project Path="CustomPlantClass.Runtime.Tasks/CustomPlantClass.Runtime.Tasks.csproj" />
+  <Folder Name="/CustomPlantClass.Expansions/">
+    <Project Path="CustomPlantClass.Expansions/CustomPlantClass.Expansions.csproj" />
+  </Folder>
+  <Folder Name="/CustomPlantClass.Networking/">
+    <Project Path="CustomPlantClass.Networking/CustomPlantClass.Networking.csproj" />
+  </Folder>
+  <Folder Name="/CustomPlantClass.Runtime.CSharp/">
+    <Project Path="CustomPlantClass.Runtime.CSharp/CustomPlantClass.Runtime.CSharp.csproj" />
+  </Folder>
+  <Folder Name="/CustomPlantClass.Runtime.Tasks/">
+    <Project Path="CustomPlantClass.Runtime.Tasks/CustomPlantClass.Runtime.Tasks.csproj" />
+  </Folder>
   <!--<Project Path="CustomPlantCreator/CustomPlantCreator.csproj" />-->
-  <Project Path="DaYun/DaYun.csproj" />
-  <Project Path="FireSniperPuff/FireSniperPuff.csproj" />
+  <Folder Name="/DaYun/">
+    <Project Path="DaYun/DaYun.csproj" />
+  </Folder>
+  <Folder Name="/FireSniperPuff/">
+    <Project Path="FireSniperPuff/FireSniperPuff.csproj" />
+  </Folder>
   <!--<Project Path="FreezeGatlingPea/FreezeGatlingPea.csproj" />-->
-  <Project Path="JacksonBossMusic/JacksonBossMusic.csproj" />
-  <Project Path="MachineNutBuff/MachineNutBuff.csproj" />
+  <Folder Name="/JacksonBossMusic/">
+    <Project Path="JacksonBossMusic/JacksonBossMusic.csproj" />
+  </Folder>
+  <Folder Name="/MachineNutBuff/">
+    <Project Path="MachineNutBuff/MachineNutBuff.csproj" />
+  </Folder>
   <!--<Project Path="MegaGatlingExpansionRShooting/MegaGatlingExpansionRShooting.csproj" />-->
-  <Project Path="MoreBlackHorse/MoreBlackHorse.csproj" />
-  <Project Path="MoreBossSlider/MoreBossSlider.csproj" />
-  <Project Path="MoreDolphinZombie/MoreDolphinZombie.csproj" />
+  <Folder Name="/MoreBlackHorse/">
+    <Project Path="MoreBlackHorse/MoreBlackHorse.csproj" />
+  </Folder>
+  <Folder Name="/MoreBossSlider/">
+    <Project Path="MoreBossSlider/MoreBossSlider.csproj" />
+  </Folder>
+  <Folder Name="/MoreDolphinZombie/">
+    <Project Path="MoreDolphinZombie/MoreDolphinZombie.csproj" />
+  </Folder>
   <!--<Project Path="MoreDoomGatling/MoreDoomGatling.csproj" />-->
-  <Project Path="MoreMinigun/MoreMinigun.csproj" />
+  <Folder Name="/MoreMinigun/">
+    <Project Path="MoreMinigun/MoreMinigun.csproj" />
+  </Folder>
   <!--<Project Path="PlantMixTreeCreator/PlantMixTreeCreator.csproj" />-->
-  <Project Path="PortalSuperGatling/PortalSuperGatling.csproj" />
+  <Folder Name="/PortalSuperGatling/">
+    <Project Path="PortalSuperGatling/PortalSuperGatling.csproj" />
+  </Folder>
   <!--<Project Path="RogueShootingAdventure/RogueShootingAdventure.csproj" />-->
-  <Project Path="RogueShootingRandomFormation/RogueShootingRandomFormation.csproj" />
-  <Project Path="StarPeashooter/StarPeashooter.csproj" />
-  <Project Path="SuperCherryThreeGatling/SuperCherryThreeGatling.csproj" />
-  <Project Path="SuperHammer/SuperHammer.csproj" />
-  <Project Path="SuperRandomCollection/SuperRandomCollection.csproj" />
-  <Project Path="UltimateArtillerySpike/UltimateArtillerySpike.csproj" />
-  <Project Path="UltimateCannon_RS/UltimateCannon_RS.csproj" />
-  <Project Path="UltimateGatlingBloverBuff.Bepinex/UltimateGatlingBloverBuff.Bepinex.csproj" />
-  <Project Path="UltimateHorseBoss-Phase2/UltimateHorseBoss-Phase2.csproj" />
-  <Project Path="UltimateIFV/UltimateIFV.csproj" />
-  <Project Path="UltimatePlanternSkin/UltimatePlanternSkin.csproj" />
+  <Folder Name="/RogueShootingRandomFormation/">
+    <Project Path="RogueShootingRandomFormation/RogueShootingRandomFormation.csproj" />
+  </Folder>
+  <Folder Name="/StarPeashooter/">
+    <Project Path="StarPeashooter/StarPeashooter.csproj" />
+  </Folder>
+  <Folder Name="/SuperCherryThreeGatling/">
+    <Project Path="SuperCherryThreeGatling/SuperCherryThreeGatling.csproj" />
+  </Folder>
+  <Folder Name="/SuperHammer/">
+    <Project Path="SuperHammer/SuperHammer.csproj" />
+  </Folder>
+  <Folder Name="/SuperRandomCollection/">
+    <Project Path="SuperRandomCollection/SuperRandomCollection.csproj" />
+  </Folder>
+  <Folder Name="/UltimateArtillerySpike/">
+    <Project Path="UltimateArtillerySpike/UltimateArtillerySpike.csproj" />
+  </Folder>
+  <Folder Name="/UltimateCannon_RS/">
+    <Project Path="UltimateCannon_RS/UltimateCannon_RS.csproj" />
+  </Folder>
+  <Folder Name="/UltimateGatlingBloverBuff.Bepinex/">
+    <Project Path="UltimateGatlingBloverBuff.Bepinex/UltimateGatlingBloverBuff.Bepinex.csproj" />
+  </Folder>
+  <Folder Name="/UltimateHorseBoss-Phase2/">
+    <Project Path="UltimateHorseBoss-Phase2/UltimateHorseBoss-Phase2.csproj" />
+  </Folder>
+  <Folder Name="/UltimateIFV/">
+    <Project Path="UltimateIFV/UltimateIFV.csproj" />
+  </Folder>
+  <Folder Name="/UltimatePlanternSkin/">
+    <Project Path="UltimatePlanternSkin/UltimatePlanternSkin.csproj" />
+  </Folder>
   <!--<Project Path="UltimateRepeater/UltimateRepeater.csproj" />
   <Project Path="UltimateSniper_FlameGatlingRShooting/UltimateSniper_FlameGatlingRShooting.csproj" />-->
-  <Project Path="UltimateSolarCoronaCabbage/UltimateSolarCoronaCabbage.csproj" />
+  <Folder Name="/UltimateSolarCoronaCabbage/">
+    <Project Path="UltimateSolarCoronaCabbage/UltimateSolarCoronaCabbage.csproj" />
+  </Folder>
 </Solution>

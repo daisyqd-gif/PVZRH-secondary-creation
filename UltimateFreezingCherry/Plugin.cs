@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System;
 using CustomPlantClass;
 using CustomPlantClass.Main;
+using CustomPlantClass.Compatibility;
 
 namespace FreezingCherry.BepInEx
 {
@@ -59,9 +60,9 @@ namespace FreezingCherry.BepInEx
                     "<color=#3D1400>词条2:</color><color=red>霜灭：寒霜樱桃（及其进阶）生产的卡片持续时间减半，卡片消失后，造成寒冰樱桃爆炸和寒冰毁灭菇爆炸</color>\n\n" +
                     "<color=#3D1400>作为一名战地记者，寒霜樱桃始终奔赴在前线，跟随大部队的步伐，穿梭于僵尸和植物之间，他们从不害怕，“越是危险的地方，越能看清事件的本质，我们想要知道僵尸需要脑子的根本原因，如这将是我们停止战争的关键！”</color>");
                 CustomCore.TypeMgrExtra.IsIcePlant.Add(Regular_PlantID);
-                buff1 = CustomCore.RegisterCustomBuff(DataMgr.FormatPlantBuff("凝冰之力",("寒霜樱桃","获得的能量x2"),allowSPInheridence:true), BuffType.AdvancedBuff, () => Board.Instance.ObjectExist<FreezingCherry>() || Board.Instance.ObjectExist<UltimateFreezingCherry>(),
+                buff1 = CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("凝冰之力",("寒霜樱桃","获得的能量x2"),allowSPInheridence:true), BuffType.AdvancedBuff, () => Board.Instance.ObjectExist<FreezingCherry>() || Board.Instance.ObjectExist<UltimateFreezingCherry>(),
                     5000, Regular_PlantID, bg: BuffBgType.Night);
-                buff2 = Compatibility.CustomCore_Old.RegisterCustomBuff(DataMgr.FormatPlantBuff("霜灭",("寒霜樱桃","生产的卡片持续时间减半，卡片消失后，造成寒冰樱桃爆炸和寒冰毁灭菇爆炸，进阶形态共享此效果"),allowSPInheridence:true), BuffType.AdvancedBuff, () => Board.Instance.ObjectExist<FreezingCherry>() || Board.Instance.ObjectExist<UltimateFreezingCherry>(),
+                buff2 = CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("霜灭",("寒霜樱桃","生产的卡片持续时间减半，卡片消失后，造成寒冰樱桃爆炸和寒冰毁灭菇爆炸，进阶形态共享此效果"),allowSPInheridence:true), BuffType.AdvancedBuff, () => Board.Instance.ObjectExist<FreezingCherry>() || Board.Instance.ObjectExist<UltimateFreezingCherry>(),
                     5000, Regular_PlantID, bg: BuffBgType.Night);
                 CustomCore.RegisterCustomParticle(ParticleID_1, ab.GetAsset<GameObject>("IceDoomNoSprite").AddComponent<CustomParticle>().gameObject);
                 CustomCore.AddUltimatePlant(Regular_PlantID);
@@ -108,7 +109,7 @@ namespace FreezingCherry.BepInEx
                 CustomCore.RegisterCustomCherry(CherrySmallID, ab.GetAsset<GameObject>("BombCloudSmall"));
                 CustomCore.RegisterCustomClickCardOnPlantEvent(Ultimate_PlantID, PlantType.CherryBomb, (p) =>
                 {
-                    p.board.boardAction.SetDoom(0, 0, false, true, p.axis.transform.position, 3600, fromType: p.thePlantType);
+                    p.board.boardAction.SetDoom(0, 0, false, p.axis.transform.position, 3600, fromType: p.thePlantType);
                     Action<Zombie> action = (z) =>
                     {
                         z.SetFreeze(10f);
@@ -122,7 +123,7 @@ namespace FreezingCherry.BepInEx
                 });
                 CustomCore.RegisterCustomClickCardOnPlantEvent(Ultimate_PlantID, PlantType.DoomShroom, (p) =>
                 {
-                    p.board.boardAction.SetDoom(0, 0, false, true, p.axis.transform.position, 3600, fromType: p.thePlantType);
+                    p.board.boardAction.SetDoom(0, 0, false, p.axis.transform.position, 3600, fromType: p.thePlantType);
                     Action<Zombie> action = (z) =>
                     {
                         z.SetFreeze(10f);
@@ -138,7 +139,7 @@ namespace FreezingCherry.BepInEx
                     (p) => p.anim.GetInteger("cureentStatus") == 0 && synergyBuff.IsActive());
                 CustomCore.RegisterCustomClickCardOnPlantEvent(Ultimate_PlantID, PlantType.NuclearSquash, (p) => p.anim.SetTrigger("super_squash"),
                     (p) => p.anim.GetInteger("cureentStatus") == 0 && synergyBuff.IsActive());
-                synergyBuff = Compatibility.CustomCore_Old.RegisterCustomBuff("<color=#800080>【霜陨子母弹】</color>：手套抓取<color=red>核爆樱桃</color>及亚种点击<color=red>究极寒霜樱桃</color>时，双方将进行短暂融合裂变，对全屏僵尸造成毁灭性打击",
+                synergyBuff = (AdvBuff)CustomCore.RegisterCustomBuff("<color=#800080>【霜陨子母弹】</color>：手套抓取<color=red>核爆樱桃</color>及亚种点击<color=red>究极寒霜樱桃</color>时，双方将进行短暂融合裂变，对全屏僵尸造成毁灭性打击",
                     BuffType.AdvancedBuff, () => TravelStore.Instance != null && Lawnf.TravelAdvanced((AdvBuff)30) && Lawnf.TravelAdvanced((AdvBuff)31) &&
                     Lawnf.TravelAdvanced(buff1) && Lawnf.TravelAdvanced(buff2), 15000, plantType: PlantType.EndoFlame);
                 CustomCore.RegisterCustomBanMix(Ultimate_PlantID, () => (Lawnf.TravelAdvanced(buff1) && Lawnf.TravelAdvanced(buff2)) ||
@@ -146,46 +147,47 @@ namespace FreezingCherry.BepInEx
                     null, () => InGameText.Instance.ShowText("该配方需要抽取", 3f));
                 CustomCore.AddUltimatePlant(Ultimate_PlantID);
                 CustomCore.RegisterCustomBullet<Bullet_nuclear>(BulletID, ab.GetAsset<GameObject>("Bullet_IceNuclear"));
-                ModRegistryManager.CreateRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets");
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_cherry,1,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_fireCherry,2,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_pea_doom,2,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_pea_doom_fire,2,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_pea_threeCherry,2,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_pea_bombCherry,2,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_doomCactus,2,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_iceDoom,2,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_superCherry,10,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_cherrySquash,10,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_cherryStar,10,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_doom,10,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_squash_doom,20,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_doom_big,20,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_doom_ulti,20,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_squash_bigDoom,30,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_squash_doom_ulti,30,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_doom_big_ulti,30,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_doom_fire,30,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_squash_bigDoom_ulti,40,null));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_nuclear,50,
-                (f,b) => 
+                ModRegistryManager.CreateRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets");
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_cherry,1,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_fireCherry,2,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_pea_doom,2,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_pea_doom_fire,2,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_pea_threeCherry,2,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_pea_bombCherry,2,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_doomCactus,2,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_iceDoom,2,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_superCherry,10,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_cherrySquash,10,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_cherryStar,10,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_doom,10,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_squash_doom,20,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_doom_big,20,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_doom_ulti,20,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_squash_bigDoom,30,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_squash_doom_ulti,30,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_doom_big_ulti,30,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_doom_fire,30,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_squash_bigDoom_ulti,40,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_nuclear,50,
+                (f,b,n) => 
                 {
-                    f.plant.board.boardAction.SetDoom(0, 0, false, true, f.plant.axis.transform.position, 3600, fromType: f.plant.thePlantType);
+                    if(!n) return;
+                    f.board.boardAction.SetDoom(0, 0, false, f.axis.transform.position, 3600, fromType: f.thePlantType);
                     Action<Zombie> action = (z) =>
                     {
                         z.SetFreeze(10f);
                         z.SetCold(15f);
-                        z.TakeDamage(f.plant.attackDamage / 2, f.plant.ToIDamageMaker(), DamageType.NormalAll, f.plant.thePlantType);
+                        z.TakeDamage(f.attackDamage / 2, f.ToIDamageMaker(), DamageType.NormalAll, f.thePlantType);
                     };
-                    f.plant.board.boardAction.CreateCherryExplode(f.plant.axis.transform.position, f.plant.thePlantRow, CherryBombType.IceCharry, f.plant.attackDamage, f.plant.thePlantType, action);
+                    f.board.boardAction.CreateCherryExplode(f.axis.transform.position, f.thePlantRow, CherryBombType.IceCharry, f.attackDamage, f.thePlantType, action);
                     var l = new[] { 0f, 60f, 120f, 180f, 240f, 300f };
                     foreach( var i in l )
                     {
-                        PlantMgr.SetBullet(f.plant,BulletID,BulletMoveWay.Free,b.Damage,Vector2.zero,i);
+                        PlantMgr.SetBullet(f,BulletID,BulletMoveWay.Free,b.Damage,Vector2.zero,i);
                     }
                 }
                 ));
-                ModRegistryManager.AddToRegistry<(BulletType,int,Action<FreezingCherry,Bullet>?)>("CherryBullets",(BulletType.Bullet_cherryJalapeno,30,null));
+                ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_cherryJalapeno,30,null));
             }
             new RSCore(this);
         }
@@ -229,7 +231,7 @@ namespace FreezingCherry.BepInEx
                     z.TakeDamage(damage, __instance.ToIDamageMaker(), DamageType.NormalAll, __instance.thePlantType);
                 };
                 __instance.board.boardAction.CreateCherryExplode(__instance.axis.transform.position, __instance.thePlantRow, CherryBombType.IceCharry, __instance.attackDamage, __instance.thePlantType, action);
-                __instance.board.boardAction.SetDoom(0, 0, false, true, __instance.axis.transform.position, 3600, fromType: __instance.thePlantType);
+                __instance.board.boardAction.SetDoom(0, 0, false, __instance.axis.transform.position, 3600, fromType: __instance.thePlantType);
                 if (__instance.TryGetComponent<UltimateFreezingCherry>(out var cherry) && cherry != null && !cherry.IsDestroyed())
                     __instance.StopAllCoroutines();
                 return false;
@@ -297,7 +299,7 @@ namespace FreezingCherry.BepInEx
                         bomb.GetComponent<ParticleSystem>().Simulate(0f, true);
                         bomb.GetComponent<ParticleSystemRenderer>().enabled = false;
                     }
-                    __instance.board.boardAction.SetDoom(0, 0, false, true, __instance.transform.position - new Vector3(0f, 0.75f, 0f), 3600, existParticle: false, fromType: __instance.GetData<PlantType>("FreezingCherry_FromType"));
+                    __instance.board.boardAction.SetDoom(0, 0, false, __instance.transform.position - new Vector3(0f, 0.75f, 0f), 3600, existParticle: false, fromType: __instance.GetData<PlantType>("FreezingCherry_FromType"));
                     if (!GameAPP.config.distablexplodeFlash)
                         CreateParticle.SetParticle(Plugin.ParticleID_1, __instance.transform.position, 11, true);
                     UnityEngine.Object.Destroy(__instance.gameObject);
@@ -331,7 +333,7 @@ namespace FreezingCherry.BepInEx
                     cherry.range = 1f;
                     cherry.fromType = __instance.fromType;
                     cherry.maxRow = 1;
-                    __instance.board.boardAction.SetDoom(0, 0, false, true, __instance.transform.position, __instance.Damage, existParticle: false, fromType: __instance.fromType);
+                    __instance.board.boardAction.SetDoom(0, 0, false, __instance.transform.position, __instance.Damage, existParticle: false, fromType: __instance.fromType);
                     var position = __instance.transform.position;
                     position.y -= 0.75f;
                     if (!GameAPP.config.distablexplodeFlash)
@@ -364,7 +366,7 @@ namespace FreezingCherry.BepInEx
                 cherry.fromType = __instance.fromType;
                 cherry.maxRow = 1;
                 cherry.zombieAction = action;
-                __instance.board.boardAction.SetDoom(0, 0, false, true, __instance.transform.position, __instance.Damage, existParticle: false, fromType: __instance.fromType);
+                __instance.board.boardAction.SetDoom(0, 0, false, __instance.transform.position, __instance.Damage, existParticle: false, fromType: __instance.fromType);
                 var position = __instance.transform.position;
                 position.y -= 0.75f;
                 if (!GameAPP.config.distablexplodeFlash)

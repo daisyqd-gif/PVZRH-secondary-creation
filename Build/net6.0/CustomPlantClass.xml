@@ -4,45 +4,6 @@
         <name>CustomPlantClass</name>
     </assembly>
     <members>
-        <member name="M:CustomPlantClass.Compatibility.CustomCore_Old.RegisterCustomBuff(System.String,BuffType,System.Func{System.Boolean},System.Int32,PlantType,System.Int32,CustomPlantClass.CustomizeLib.BuffBgType)">
-            <summary>
-            注册自定义词条
-            </summary>
-            <param name="text">词条描述</param>
-            <param name="buffType">词条类型</param>
-            <param name="canUnlock">解锁条件</param>
-            <param name="cost">价格</param>
-            <param name="plantType">显示的植物类型</param>
-            <param name="level">最大等级</param>
-            <param name="bg">背景</param>
-            <returns>词条ID</returns>
-        </member>
-        <member name="M:CustomPlantClass.Compatibility.CustomCore_Old.RegisterCustomBuff(System.String,BuffType,System.Func{System.Boolean},System.Int32,PlantType,System.Boolean,PlantType,System.Int32,CustomPlantClass.CustomizeLib.BuffBgType)">
-            <summary>
-            注册自定义词条
-            </summary>
-            <param name="text">词条描述</param>
-            <param name="buffType">词条类型</param>
-            <param name="canUnlock">解锁条件</param>
-            <param name="cost">价格</param>
-            <param name="plantType">显示的植物类型</param>
-            <param name="level">最大等级</param>
-            <param name="bg">背景</param>
-            <param name="infoType">判定类型</param>
-            <param name="addProbability">增加植物在场时词条抽取概率</param>
-            <returns>词条ID</returns>
-        </member>
-        <member name="M:CustomPlantClass.Compatibility.CustomCore_Old.RegisterCustomDebuff(System.String,System.Func{System.Boolean},ZombieType,System.Int32,CustomPlantClass.CustomizeLib.BuffBgType)">
-            <summary>
-            注册自定义僵尸词条
-            </summary>
-            <param name="text">词条描述</param>
-            <param name="unlock">?</param>
-            <param name="zombieType">显示的僵尸类型</param>
-            <param name="level">等级</param>
-            <param name="bg">背景</param>
-            <returns></returns>
-        </member>
         <member name="M:CustomPlantClass.BaseCustomPlant.OnSpawn">
             <summary>
             Called one frame after the object is created, original method is empty to allow for skipping the base call
@@ -572,12 +533,6 @@
             Registers a custom plant using BaseCustomPlantData.
             </summary>
         </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomUltiPlant(PlantType)">
-            <summary>
-            Adds a plant type to the custom ultimate plant set
-            so it is recognized as an ultimate plant.
-            </summary>
-        </member>
         <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomPlant``2(CustomPlantClass.Main.BasePlantSkinData)">
             <summary>
             Registers a custom plant and its skin in one call.
@@ -602,40 +557,10 @@
             for use in card and treasure systems.
             </summary>
         </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.CreateAlmanacEntry(System.String,System.String,System.ValueTuple{System.String,System.String},System.ValueTuple{System.Int32,System.Single},System.ValueTuple{System.Int32,System.Single,System.String},System.String[],System.ValueTuple{System.String,System.String},System.String,System.String,System.String,System.String)">
-            <summary>
-            Builds formatted almanac text for a plant
-            from its introduction and optional details.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.CreateAlmanacEntry(System.String,System.String,System.ValueTuple{System.String,System.String},System.ValueTuple{System.String,System.Single},System.ValueTuple{System.String,System.Single,System.String},System.String[],System.ValueTuple{System.String,System.String},System.String,System.String,System.String,System.String)">
-            <summary>
-            Builds formatted almanac text for a plant
-            from its introduction and optional details.
-            </summary>
-        </member>
         <member name="M:CustomPlantClass.Main.DataMgr.AddCustomPlantUpgrade(CustomPlantClass.CustomizeLib.ID,CustomPlantClass.CustomizeLib.ID,System.Single)">
             <summary>
             Registers a chance-based transformation from one plant type
             to another using the specified percentage.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomBigStar``1(UnityEngine.GameObject@)">
-            <summary>
-            Registers a custom big star component
-            and assigns it to the fog sorting layer.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomBullet``2(CustomPlantClass.Main.BaseCustomBulletData)">
-            <summary>
-            Registers a custom bullet type and its prefab
-            from the supplied bullet data.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomStarUp(CustomPlantClass.CustomizeLib.ID)">
-            <summary>
-            Marks a plant type as supporting Star-Up
-            by adding it to the custom Star-Up set.
             </summary>
         </member>
         <member name="M:CustomPlantClass.Main.DataMgr.AddCustomPlantUpgrade(CustomPlantClass.CustomizeLib.ID,CustomPlantClass.CustomizeLib.ID,System.Func{Plant,System.Boolean})">
@@ -650,16 +575,22 @@
             the supplied condition returns true.
             </summary>
         </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomZombie``2(CustomPlantClass.Main.BaseCustomZombieData)">
+        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomStarUp(CustomPlantClass.CustomizeLib.ID)">
             <summary>
-            Registers a custom zombie from its data
-            and records its spawn settings.
+            Marks a plant type as supporting Star-Up
+            by adding it to the custom Star-Up set.
             </summary>
         </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomOnZombieSpawnEvent(CustomPlantClass.CustomizeLib.ID,CustomPlantClass.CustomizeLib.ID,System.Func{Zombie,System.Boolean})">
+        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomBigStar``1(UnityEngine.GameObject@)">
             <summary>
-            Registers a condition that maps one zombie type to another
-            when the source zombie spawns.
+            Registers a custom big star component
+            and assigns it to the fog sorting layer.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomBullet``2(CustomPlantClass.Main.BaseCustomBulletData)">
+            <summary>
+            Registers a custom bullet type and its prefab
+            from the supplied bullet data.
             </summary>
         </member>
         <member name="M:CustomPlantClass.Main.DataMgr.AddGameStartAction(System.Action)">
@@ -674,10 +605,57 @@
             so it can run during the startup sequence.
             </summary>
         </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomStrongUltimatePlant(CustomPlantClass.CustomizeLib.ID,System.String,UltiBuff,UltiBuff,CustomPlantClass.CustomizeLib.BuffBgType,System.Nullable{PlantType})">
+        <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomZombie``2(CustomPlantClass.Main.BaseCustomZombieData)">
             <summary>
-            Registers a custom strong ultimate plant and marks it as ultimate
-            when necessary, then creates its unlock buff.
+            Registers a custom zombie from its data
+            and records its spawn settings.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomOnZombieSpawnEvent(CustomPlantClass.CustomizeLib.ID,CustomPlantClass.CustomizeLib.ID,System.Func{Zombie,System.Boolean})">
+            <summary>
+            Registers a condition that maps one zombie type to another
+            when the source zombie spawns.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomLevel4Zombie(CustomPlantClass.CustomizeLib.ID,ZombieType)">
+            <summary>
+            Registers a custom level 4 zombie based on a level 3 type
+            and assigns its spawn level and weight.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddLevelZombie(ZombieType,ZombieType,ZombieType,ZombieType,ZombieType)">
+            <summary>
+            Registers three ultimate zombie tiers without descriptions.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddLevelZombie(ZombieType,System.String,ZombieType,System.String,ZombieType,System.String,System.Boolean,ZombieType,System.String,ZombieType,System.String)">
+            <summary>
+            Registers ultimate zombie tiers, their descriptions,
+            and whether they should be included in water levels.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomZombieSpawnRatio(CustomPlantClass.CustomizeLib.ID,System.Int32,System.Int32)">
+            <summary>
+            Registers a custom zombie's spawn level
+            and its relative selection weight.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddZombieToLevel(LevelType,System.Int32,ZombieType)">
+            <summary>
+            Adds a zombie type to the custom spawn list
+            for the specified level.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.CreateAlmanacEntry(System.String,System.String,System.ValueTuple{System.String,System.String},System.ValueTuple{System.Int32,System.Single},System.ValueTuple{System.Int32,System.Single,System.String},System.String[],System.ValueTuple{System.String,System.String},System.String,System.String,System.String,System.String)">
+            <summary>
+            Builds formatted almanac text for a plant
+            from its introduction and optional details.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.CreateAlmanacEntry(System.String,System.String,System.ValueTuple{System.String,System.String},System.ValueTuple{System.String,System.Single},System.ValueTuple{System.String,System.Single,System.String},System.String[],System.ValueTuple{System.String,System.String},System.String,System.String,System.String,System.String)">
+            <summary>
+            Builds formatted almanac text for a plant
+            from its introduction and optional details.
             </summary>
         </member>
         <member name="M:CustomPlantClass.Main.DataMgr.FormatSPUpgradeBuff(System.String,System.String,System.String,System.String,System.String)">
@@ -743,10 +721,28 @@
             and its two parent plants.
             </summary>
         </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomLevel4Zombie(CustomPlantClass.CustomizeLib.ID,ZombieType)">
+        <member name="M:CustomPlantClass.Main.DataMgr.RogueZombieTextFormatter(System.String,System.Int32,CustomPlantClass.Main.RogueZombieHealth,CustomPlantClass.Main.RogueZombieAttack,System.String)">
             <summary>
-            Registers a custom level 4 zombie based on a level 3 type
-            and assigns its spawn level and weight.
+            Formats a rogue zombie description using health and attack
+            classifications from the corresponding enums.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.RogueZombieTextFormatter(System.String,System.Int32,System.String,System.String,System.String)">
+            <summary>
+            Formats a rogue zombie description from explicit health
+            and attack description strings.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomUltiPlant(PlantType)">
+            <summary>
+            Adds a plant type to the custom ultimate plant set
+            so it is recognized as an ultimate plant.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomStrongUltimatePlant(CustomPlantClass.CustomizeLib.ID,System.String,UltiBuff,UltiBuff,CustomPlantClass.CustomizeLib.BuffBgType,System.Nullable{PlantType})">
+            <summary>
+            Registers a custom strong ultimate plant and marks it as ultimate
+            when necessary, then creates its unlock buff.
             </summary>
         </member>
         <member name="M:CustomPlantClass.Main.DataMgr.AddCustomWeakUltimatePlant(CustomPlantClass.CustomizeLib.ID,System.Boolean,PlantType,System.Func{System.Boolean})">
@@ -759,12 +755,6 @@
             <summary>
             Registers a custom weak ultimate plant
             and marks its type as ultimate when necessary.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddZombieToLevel(LevelType,System.Int32,ZombieType)">
-            <summary>
-            Adds a zombie type to the custom spawn list
-            for the specified level.
             </summary>
         </member>
         <member name="M:CustomPlantClass.Main.DataMgr.RegisterCustomGridItem``2(CustomPlantClass.Main.BaseCustomGridItemData)">
@@ -795,36 +785,6 @@
             <summary>
             Verifies that registration is still allowed
             and throws if the game has already started.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddLevelZombie(ZombieType,ZombieType,ZombieType,ZombieType,ZombieType)">
-            <summary>
-            Registers three ultimate zombie tiers without descriptions.
-            This legacy overload is obsolete.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddLevelZombie(ZombieType,System.String,ZombieType,System.String,ZombieType,System.String,System.Boolean,ZombieType,System.String,ZombieType,System.String)">
-            <summary>
-            Registers ultimate zombie tiers, their descriptions,
-            and whether they should be included in water levels.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.RogueZombieTextFormatter(System.String,System.Int32,CustomPlantClass.Main.RogueZombieHealth,CustomPlantClass.Main.RogueZombieAttack,System.String)">
-            <summary>
-            Formats a rogue zombie description using health and attack
-            classifications from the corresponding enums.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.RogueZombieTextFormatter(System.String,System.Int32,System.String,System.String,System.String)">
-            <summary>
-            Formats a rogue zombie description from explicit health
-            and attack description strings.
-            </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.DataMgr.AddCustomZombieSpawnRatio(CustomPlantClass.CustomizeLib.ID,System.Int32,System.Int32)">
-            <summary>
-            Registers a custom zombie's spawn level
-            and its relative selection weight.
             </summary>
         </member>
         <member name="F:CustomPlantClass.Main.DataMgr.CustomBuckets">
@@ -1005,43 +965,6 @@
             <summary>
             Helpers for IEnumerables and lists
             </summary>
-        </member>
-        <member name="M:CustomPlantClass.Main.ListHelper.Range(System.Int32)">
-            <summary>
-            Works like python's range
-            </summary>
-            <param name="stop">The end of the range</param>
-            <returns>An ienuerable containing the range</returns>
-        </member>
-        <member name="M:CustomPlantClass.Main.ListHelper.Range(System.Int32,System.Int32)">
-            <summary>
-            Works like python's range
-            </summary>
-            <param name="start">The start of the range</param>
-            <param name="stop">The end of the range</param>
-            <returns>An ienuerable containing the range</returns>
-        </member>
-        <member name="M:CustomPlantClass.Main.ListHelper.Range(System.Int32,System.Int32,System.Int32)">
-            <summary>
-            Works like python's range
-            </summary>
-            <param name="start">The start of the range</param>
-            <param name="stop">The end of the range</param>
-            <param name="step">The step of the range</param>
-            <returns>An ienuerable containing the range</returns>
-        </member>
-        <member name="M:CustomPlantClass.Main.ListHelper.Enumerate``1(System.Collections.Generic.IEnumerable{``0})">
-            <summary>
-            Enumerates a sequence while also returning the index of each element.
-            </summary>
-            <returns>A sequence that contains the index and the value</returns>
-        </member>
-        <member name="M:CustomPlantClass.Main.ListHelper.Repeat(System.Action,System.Int32)">
-            <summary>
-            Run an action an amount of times
-            </summary>
-            <param name="action"></param>
-            <param name="count"></param>
         </member>
         <member name="M:CustomPlantClass.Main.ListHelper.MirrorTuple(System.ValueTuple{CustomPlantClass.CustomizeLib.ID,CustomPlantClass.CustomizeLib.ID})">
             <summary>
@@ -1397,7 +1320,7 @@
             A base plugin for mods
             </summary>
         </member>
-        <member name="F:CustomPlantClass.Main.ModPlugin.Logger">
+        <member name="P:CustomPlantClass.Main.ModPlugin.Logger">
             <summary>
             The logger of the plugin. Use ModLogger as an alternative
             </summary>
@@ -1471,6 +1394,226 @@
             <summary>
             Try-get pattern for safer access.
             </summary>
+        </member>
+        <member name="T:CustomPlantClass.Main.StringFormatter">
+            <summary>
+            Tools for formatting strings
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.FormatSPUpgradeBuff(System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Formats the strong-ultimate upgrade text for an unlocked plant
+            and its variant, including their parent plant recipes.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.FormatPlantBuff(System.String,System.ValueTuple{System.String,System.String},System.ValueTuple{System.String,System.String},System.Boolean,System.Boolean)">
+            <summary>
+            Formats proprietary buff text for a weak or strong ultimate. Can also be used for synergy buffs
+            </summary>
+            <param name="buffName">the name of the buff</param>
+            <param name="basePlantAndEffect">Item1: the name of the base plant, Item2: the effect of the buff on the base plant</param>
+            <param name="variantPlantAndEffect">Item1: the name of the variant plant, Item2: the effect of the buff on the variant plant</param>
+            <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+            <param name="allowSPInheridence">Set to true if the buff can be partially or fully inherited by sp forms</param>
+            <returns></returns>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.FormatUpgradablePlantBuff(System.String,System.ValueTuple{System.String,System.String},System.String,System.ValueTuple{System.String,System.String},System.String,System.Boolean,System.Boolean)">
+            <summary>
+            Formats upgradable proprietary buff text for a weak or strong ultimate.
+            </summary>
+            <param name="buffName">the name of the buff</param>
+            <param name="basePlantAndEffect">Item1: the name of the base plant, Item2: the effect of the buff on the base plant</param>
+            <param name="variantPlantAndEffect">Item1: the name of the variant plant, Item2: the effect of the buff on the variant plant</param>
+            <param name="upgradeEffect">Base plant upgrade effect</param>
+            <param name="variantUpgradeEffect">Variant upgrade effect</param>
+            <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+            <param name="allowSPInheridence">Set to true if the buff can be partially or fully inherited by sp forms</param>
+            <returns></returns>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.FormatPlantBuff(System.String,System.String,System.String,System.Boolean)">
+            <summary>
+            Formats open buff text for a weak or strong ultimate.
+            </summary>
+            <param name="buffName">the name of the buff</param>
+            <param name="effect">the name of the buff</param>
+            <param name="variantName">Name of the variant to be unlocked</param>
+            <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+            <returns></returns>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.FormatUpgradablePlantBuff(System.String,System.String,System.String,System.String,System.Boolean)">
+            <summary>
+            Formats open buff text for a weak or strong ultimate.
+            </summary>
+            <param name="buffName">the name of the buff</param>
+            <param name="effect">the name of the buff</param>
+            <param name="upgradeEffect">Base plant upgrade effect</param>
+            <param name="variantName">Name of the variant to be unlocked</param>
+            <param name="isUnlockVariant">Set to true if this buff unlocks the variant</param>
+            <returns></returns>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.FormatStrongUltimateUnlockBuff(System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Formats the unlock text for a strong-ultimate plant and its variant,
+            including the variant transformation recipe.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.FormatStrongUltimateUnlockBuff(System.String,System.String,System.String)">
+            <summary>
+            Formats the unlock text for a strong-ultimate plant
+            and its two parent plants.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.RogueZombieTextFormatter(System.String,System.Int32,CustomPlantClass.Main.RogueZombieHealth,CustomPlantClass.Main.RogueZombieAttack,System.String)">
+            <summary>
+            Formats a rogue zombie description using health and attack
+            classifications from the corresponding enums.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.RogueZombieTextFormatter(System.String,System.Int32,System.String,System.String,System.String)">
+            <summary>
+            Formats a rogue zombie description from explicit health
+            and attack description strings.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.CreateAlmanacEntry(System.String,System.String,System.ValueTuple{System.String,System.String},System.ValueTuple{System.Object,System.Single},System.ValueTuple{System.Object,System.Single,System.String},System.String[],System.ValueTuple{System.String,System.String},System.String,System.String,System.String,System.String)">
+            <summary>
+            Builds formatted almanac text for a plant
+            from its introduction and optional details.
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.CreateColoredBlock(System.String,UnityEngine.Color)">
+            <summary>
+            Creates an xml colored block in this format: &lt;color=#color&gt;text&lt;/color&gt;
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.StringFormatter.CreateColoredBlock(System.String,System.String)">
+            <summary>
+            Creates an xml colored block in this format: &lt;color=#color&gt;text&lt;/color&gt;
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Main.StringFormatter.Colon">
+            <summary>
+            Chinese character to use instead of a colon
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Main.StringFormatter.Semicolon">
+            <summary>
+            Chinese character to use instead of a semicolon
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Main.StringFormatter.LeftQuote">
+            <summary>
+            Quote character to use in strings
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Main.StringFormatter.RightQuote">
+            <summary>
+            Quote character to use in strings
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Main.StringFormatter.LenticularLeft">
+            <summary>
+            Chinese lenticular bracket (left)
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Main.StringFormatter.LenticularRight">
+            <summary>
+            Chinese lenticular bracket (right)
+            </summary>
+        </member>
+        <member name="F:CustomPlantClass.Main.StringFormatter.RBulletPoint">
+            <summary>
+            Rhombus bullet point
+            </summary>
+        </member>
+        <member name="T:CustomPlantClass.Main.AlmanacEntryData">
+            <summary>
+            Alternative method to make almanac entries, more flexible
+            </summary>
+        </member>
+        <member name="M:CustomPlantClass.Main.AlmanacEntryData.#ctor(System.String,System.String)">
+            <summary/>
+        </member>
+        <member name="F:CustomPlantClass.Main.AlmanacEntryData.sb">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.AlmanacEntryData.Append(CustomPlantClass.Main.IAlmanacBlock[])">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.AlmanacEntryData.ToString">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.AlmanacEntryData.op_Implicit(CustomPlantClass.Main.AlmanacEntryData)~System.String">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Main.DefaultAlmanacBlock">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.DefaultAlmanacBlock.#ctor(System.String,System.String)">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.DefaultAlmanacBlock.Name">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.DefaultAlmanacBlock.Description">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Main.VariantAlmanacBlock">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.VariantAlmanacBlock.#ctor(System.String,System.String)">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.VariantAlmanacBlock.Name">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.VariantAlmanacBlock.Description">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Main.SingleAlmanacBlock">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.SingleAlmanacBlock.#ctor(System.String)">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.SingleAlmanacBlock.Name">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.SingleAlmanacBlock.Description">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Main.AbilityTitleBlock">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.AbilityTitleBlock.Name">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.AbilityTitleBlock.Description">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Main.AbilityAlmanacBlock">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.AbilityAlmanacBlock.#ctor(System.UInt32,System.String)">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.AbilityAlmanacBlock.Name">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.AbilityAlmanacBlock.Description">
+            <summary/>
+        </member>
+        <member name="T:CustomPlantClass.Main.IAlmanacBlock">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.IAlmanacBlock.Name">
+            <summary/>
+        </member>
+        <member name="P:CustomPlantClass.Main.IAlmanacBlock.Description">
+            <summary/>
+        </member>
+        <member name="M:CustomPlantClass.Main.IAlmanacBlock.Format">
+            <summary/>
         </member>
         <member name="T:CustomPlantClass.Main.BaseCustomPlantData">
             <summary>

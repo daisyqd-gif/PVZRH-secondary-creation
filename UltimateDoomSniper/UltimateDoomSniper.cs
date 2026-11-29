@@ -1,3 +1,5 @@
+using CustomPlantClass.Compatibility;
+
 namespace UltimateDoomSniper
 {
     public class UltimateDoomSniper : BaseCustomPlant
@@ -65,10 +67,8 @@ namespace UltimateDoomSniper
                             col,
                             z.theZombieRow,
                             false,
-                            false,
                             Vector2.zero,
                             dmg_doom*plant.shootingLevel+dmg_doom,
-                            0,
                             null,
                             true,
                             plant.thePlantType

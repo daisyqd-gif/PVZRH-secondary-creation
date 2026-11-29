@@ -82,7 +82,7 @@ namespace UltimateIFV
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极铁豆小队",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry
                 (
                     "多功能铁豆小喷菇部队，狙击防空，各显神通。",
                     "毁铁豆小队进阶形态",
@@ -96,7 +96,7 @@ namespace UltimateIFV
                     ],
                     usageconditions: "集齐基础形态双词条",
                     flavor: "背景故事铁豆小喷菇一直担心的事终于发生了：他们真的被磁力菇吸住了，而且没有人能把他们扒开。也许是因祸得福，磁力菇积攒的材料帮他们更新了装备，现在他们是真正的“钢铁之师”。"
-                )    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
+                )    // Almanac description, use StringFormatter.CreateAlmanacEntry for automatic formatting
             };
 
             DataMgr.RegisterCustomPlant<IFVIronPuff, UltimateIFVIronPuff>(Data);
@@ -143,7 +143,7 @@ namespace UltimateIFV
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极铁豆突击队",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry
                 (
                     "高机动铁豆小喷菇部队，听令而行，全场出击。",
                     "毁铁豆小队亚种进阶形态",
@@ -157,7 +157,7 @@ namespace UltimateIFV
                     usageconditions: "集齐基础形态双词条",
                     flavor: "在安装了最新的磁悬浮装置后，铁豆小队终于真正的变成了一支可以指哪打哪的特种小队了，但由于新技术的缺陷，它们无法再使用重火力武器，只能返璞归真的去使用机枪，但这也无法改变它们想要来去自如的打击僵尸的决心和信念。"
 
-                )    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
+                )    // Almanac description, use StringFormatter.CreateAlmanacEntry for automatic formatting
             };
             DataMgr.RegisterCustomPlant<IFVBlover, UltimateIFVBlover>(Data2);
 

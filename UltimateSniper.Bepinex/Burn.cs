@@ -1,5 +1,6 @@
 
 #nullable enable
+using CustomPlantClass.Compatibility;
 using CustomPlantClass.Runtime;
 
 namespace UltimateSniper

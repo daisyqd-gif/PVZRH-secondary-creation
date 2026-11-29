@@ -110,9 +110,11 @@ namespace CustomPlantClass.Examples
                 {
                     plant.attributeCount = 0;
                     var dmg = plant.attackDamage * 72;
-                    Action<Zombie> act = DoomOnZombie;
-                    plant.board.boardAction.SetDoom(nearestZombie.Column, nearestZombie.theZombieRow, false, false, default, dmg * plant.shootingLevel + dmg,
-                        0, act, true, plant.thePlantType);
+                    Il2CppSystem.Collections.Generic.List<DoomEffect> effect = new();
+                    Action<Zombie> action = DoomOnZombie;
+                    effect.Add(new(action));
+                    plant.board.boardAction.SetDoom(nearestZombie.Column, nearestZombie.theZombieRow, false, default, dmg * plant.shootingLevel + dmg,
+                        effect, true, plant.thePlantType);
                 }
 
                 if (plant.craze >= 100)

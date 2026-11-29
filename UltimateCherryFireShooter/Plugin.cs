@@ -8,6 +8,9 @@ global using CustomPlantClass;
 global using Random = UnityEngine.Random;
 global using CustomPlantClass.Main;
 using CustomPlantClass.Examples;
+using System;
+using CustomPlantClass.Runtime.Core;
+using CustomPlantClass.Runtime.Tasks;
 
 namespace UltimateCherryFireShooter_Remade
 {
@@ -19,8 +22,10 @@ namespace UltimateCherryFireShooter_Remade
         public static ID PlantTypeFinal = DataMgr.AllocateID();
         public static ID Bullet_FireCherry = DataMgr.AllocateID();
         public static ID Bullet_FireCherryFire = DataMgr.AllocateID();
+        public static ID Bullet_FireCherryIce = DataMgr.AllocateID();
         public static ID Bullet_FireCherryFinal = DataMgr.AllocateID();
         public static ID Bullet_FireCherryFinalFire = DataMgr.AllocateID();
+        public static ID Bullet_FireCherryFinalIce = DataMgr.AllocateID();
         public override void InitializeMod()
         {
             // Load the AssetBundle containing your plant prefab(s)
@@ -129,11 +134,64 @@ namespace UltimateCherryFireShooter_Remade
 
             CustomCore.RegisterCustomBullet<Bullet_superCherry>(Bullet_FireCherry, assetBundle.GetAsset<GameObject>("UltimateCherryFireShooterBullet1"));
             CustomCore.RegisterCustomBullet<Bullet_superCherry>(Bullet_FireCherryFire, assetBundle.GetAsset<GameObject>("UltimateCherryFireShooterBullet2"));
-            CustomCore.RegisterCustomBullet<Bullet_superCherry>(Bullet_FireCherryFinal, assetBundle.GetAsset<GameObject>("FinalCherryFireGatlingBullet"));
+            CustomCore.RegisterCustomBullet<Bullet_superCherry>(Bullet_FireCherryIce, assetBundle.GetAsset<GameObject>("UltimateCherryFireShooterBullet3"));
+            CustomCore.RegisterCustomBullet<Bullet_superCherry>(Bullet_FireCherryFinal, assetBundle.GetAsset<GameObject>("FinalCherryFireGatlingBullet1"));
             CustomCore.RegisterCustomBullet<Bullet_superCherry>(Bullet_FireCherryFinalFire, assetBundle.GetAsset<GameObject>("FinalCherryFireGatlingBullet2"));
+            CustomCore.RegisterCustomBullet<Bullet_superCherry>(Bullet_FireCherryFinalIce, assetBundle.GetAsset<GameObject>("FinalCherryFireGatlingBullet3"));
             
             UltimateTorchBehaviour.AddBulletToPool(Bullet_FireCherry,Bullet_FireCherryFire);
             UltimateTorchBehaviour.AddBulletToPool(Bullet_FireCherryFinal,Bullet_FireCherryFinalFire);
+#nullable enable
+            Action<Plant, Bullet,bool> a = (f,b,i) => 
+                {
+                    if(!i) return;
+                    float x = b.transform.position.x;
+                    float y = b.transform.position.y;
+                    int damage = b.Damage;
+                    var plantType = f.thePlantType;
+                    var board = Board.Instance;
+                    for (int row = 0; row < board.rowNum; row++)
+                    {
+                        board.boardAction.CreateFireLine(row, 10 * damage, false, false, true, null, plantType);
+                        Bullet bullet = CreateBullet.Instance.SetBullet(x, y + 0.7f, row, Bullet_FireCherryIce, BulletMoveWay.MoveRight_threePeater);
+                        bullet.Damage = damage;
+                        bullet.fromType = plantType;
+                    }
+                    board.boardAction.CreateFreeze(new(x,y),sprit:false);
+                };
+            Action<Plant, Bullet,bool> a_final = async (f,b,n) => 
+                {
+                    try
+                    {
+                        if(!n) return;
+                        float x = b.transform.position.x;
+                        float y = b.transform.position.y;
+                        int damage = b.Damage;
+                        var plantType = f.thePlantType;
+                        var board = Board.Instance;
+                        for(int i = 0; i < 6; i++)
+                        {
+                            for (int row = 0; row < board.rowNum; row++)
+                            {
+                                if(board==null) return;
+                                board.boardAction.CreateFireLine(row, 10 * damage, false, false, false, null, plantType);
+                                Bullet bullet = CreateBullet.Instance.SetBullet(x, y + 0.7f, row, Bullet_FireCherryFinalIce, BulletMoveWay.MoveRight_threePeater);
+                                bullet.Damage = damage;
+                                bullet.fromType = plantType;
+                            }
+                            board.boardAction.CreateFreeze(new(x,y),sprit:false);
+                            await DelayTask.Delay(0.167f);
+                        }
+                    }
+                    catch(Exception e)
+                    {
+                        ModLogger.LogError(e);
+                    }
+                };
+            ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherry, 20, a));
+            ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherryFire, 30, a));
+            ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherryFinal, 30, a_final));
+            ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherryFinalFire, 40, a_final));
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }

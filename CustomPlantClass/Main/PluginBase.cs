@@ -10,7 +10,7 @@ namespace CustomPlantClass.Main
         /// <summary>
         /// The logger of the plugin. Use ModLogger as an alternative
         /// </summary>
-        public ManualLogSource Logger;
+        public ManualLogSource Logger { get; protected internal set; }
         /// <inheritdoc/>
         public override void Load()
         {

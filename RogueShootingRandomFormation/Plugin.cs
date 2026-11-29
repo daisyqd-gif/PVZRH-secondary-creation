@@ -39,7 +39,7 @@ namespace RogueShootingRandomFormation
         [HarmonyPrefix]
         public static bool GetZombieType_Prefix(ShootingManager __instance, ref ZombieType __result, int wave, int waveToAdd = 5)
         {
-            if(ShootingManager.randomType == RandomZombieType.Random)
+            if(ShootingManager.randomType == (RandomZombieType)1002)
             {
                 if(wave < 5)
                     __result = ZombieType.NormalZombie;
@@ -67,7 +67,7 @@ namespace RogueShootingRandomFormation
         [HarmonyPostfix]
         public static void Start_Postfix(ShootingManager __instance)
         {
-            if(ShootingManager.randomType == RandomZombieType.Random)
+            if(ShootingManager.randomType == (RandomZombieType)1002)
             {
                 __instance.board.config.applyRandomData = true;
 
@@ -90,9 +90,9 @@ namespace RogueShootingRandomFormation
                 __instance.board.config.plantModifyMin = 1f;
                 __instance.board.config.plantModifyMax = 1f;
             }
-            if(ShootingManager.randomType == Plugin.mixed)
+            if(ShootingManager.randomType == Plugin.mixed || ShootingManager.randomType == (RandomZombieType)1002)
             {
-                ShootingManager.randomType = RandomZombieType.Random;
+                ShootingManager.randomType = RandomZombieType.Pea;
                 __instance.shieldHealth += 15000;
             }
         }

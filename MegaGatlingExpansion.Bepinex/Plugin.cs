@@ -992,19 +992,19 @@ namespace MegaGatlingExpansion
             //  BUFF REGISTRATION
             // ===============================
             {
-                Buff1 = Compatibility.CustomCore_Old.RegisterCustomDebuff(
+                Buff1 = CustomCore.RegisterCustomDebuff(
                     "超级电能机枪僵尸将与旗帜僵尸一起出现",
                     zombieType: (ZombieType)9002,
                     bg: BuffBgType.Night
                 );
 
-                Buff2 = Compatibility.CustomCore_Old.RegisterCustomDebuff(
+                Buff2 = CustomCore.RegisterCustomDebuff(
                     "超级机枪僵尸现在会发射随机子弹",
                     zombieType: (ZombieType)9000,
                     bg: BuffBgType.Night
                 );
 
-                Buff3 = Compatibility.CustomCore_Old.RegisterCustomDebuff(
+                Buff3 = CustomCore.RegisterCustomDebuff(
                     "超级机枪僵尸现在开大子弹增加30和超级机枪僵尸发射的子弹不再能被反射",
                     zombieType: (ZombieType)9000,
                     bg: BuffBgType.Night

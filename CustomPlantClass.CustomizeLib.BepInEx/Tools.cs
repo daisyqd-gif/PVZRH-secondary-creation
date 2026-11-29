@@ -473,7 +473,7 @@ namespace CustomPlantClass.CustomizeLib
             int damage = 1800, PlantType fromType = PlantType.Nothing, Il2CppSystem.Action<Zombie> action = null, bool immediately = true,
             bool shake = true)
         {
-            var particle = CreateParticle.SetParticle(CustomCore.CustomCherryStartID + (int)bombType, v, 11);
+            var particle = ParticleManager.Instance.SetParticle((ParticleType)CustomCore.CustomCherryStartID + (int)bombType, v, 11);
             if (shake)
                 ScreenShake.TriggerShake(0.15f);
             GameAPP.PlaySound(40, 0.5f, 1.0f);
@@ -493,7 +493,7 @@ namespace CustomPlantClass.CustomizeLib
                 cherry.Explode(CustomDamageMaker.DamageMaker);
             }
 
-            return particle;
+            return particle.gameObject;
         }
 
         /// <summary>
@@ -516,30 +516,30 @@ namespace CustomPlantClass.CustomizeLib
             bool shake = true, int soundID = 40, float volume = 0.5f, float pitch = 1f)
         {
             if (Board.Instance == null || Board.Instance.IsDestroyed()) return (null, null);
-            GameObject particle = null;
+            Particle particle = null;
 
             if (CustomCore.CustomCherrys.ContainsKey(bombType))
             {
-                particle = CreateParticle.SetParticle(CustomCore.CustomCherryStartID + (int)bombType, v, 11);
+                particle = ParticleManager.Instance.SetParticle((ParticleType)CustomCore.CustomCherryStartID + (int)bombType, v, 11);
                 GameAPP.PlaySound(soundID, volume, pitch);
             }
             else
             {
                 if (bombType == CherryBombType.Sun)
                 {
-                    particle = CreateParticle.SetParticle((int)ParticleType.SunBombCloud, v, 11).gameObject;
+                    particle = ParticleManager.Instance.SetParticle(ParticleType.SunBombCloud, v, 11);
                 }
                 else if (bombType == CherryBombType.Bullet || bombType == CherryBombType.BulletAll)
                 {
-                    particle = CreateParticle.SetParticle((int)ParticleType.BombCloudSmall, v, 11).gameObject;
+                    particle = ParticleManager.Instance.SetParticle(ParticleType.BombCloudSmall, v, 11);
                 }
                 else if (bombType == CherryBombType.IceCharry)
                 {
-                    particle = CreateParticle.SetParticle((int)ParticleType.BombCloud_blue, v, 11).gameObject;
+                    particle = ParticleManager.Instance.SetParticle(ParticleType.BombCloud_blue, v, 11);
                 }
                 else
                 {
-                    particle = CreateParticle.SetParticle((int)ParticleType.BombCloud, v, 11).gameObject;
+                    particle = ParticleManager.Instance.SetParticle(ParticleType.BombCloud, v, 11);
                 }
                 GameAPP.PlaySound(soundID, volume, pitch);
             }
@@ -566,7 +566,7 @@ namespace CustomPlantClass.CustomizeLib
                 cherryExplode.Explode(CustomDamageMaker.DamageMaker);
             }
 
-            return (cherryExplode, particle);
+            return (cherryExplode, particle.gameObject);
         }
 
         public static bool IsObjExist(this Component component) => !(component == null || component.IsDestroyed() || component.gameObject == null || component.gameObject.IsDestroyed());
@@ -580,7 +580,7 @@ namespace CustomPlantClass.CustomizeLib
             if (config.leaderInRandom) total += 6;
             return total;
         }
-        public static string FormatAlmanac(string input) => StringFormatter.Format(input);
+        public static string FormatAlmanac(string input) => StringFormat.Format(input);
 
         public static Il2CppSystem.Collections.Generic.List<Zombie> GetAllZombies(bool mindControl)
         {
@@ -589,7 +589,7 @@ namespace CustomPlantClass.CustomizeLib
         }
     }
 
-    public class StringFormatter
+    public class StringFormat
     {
         public static readonly HashSet<char> NumberCharset = new HashSet<char>
         {

@@ -1,3 +1,4 @@
+using CustomPlantClass.Compatibility;
 using CustomPlantClass.Runtime.Core;
 using CustomPlantClass.Runtime.Tasks;
 using Il2CppInterop.Runtime;
@@ -174,6 +175,7 @@ namespace CustomPlantClass.Examples
                                         row,
                                         PlantType.Pot
                                     );
+                                    board.boardAction.SetDoom(column,row,false,default,10000,new());
                                     Doom.SetDoom(board, tilePosition, DoomType.IceDoom_big);
                                 }
                             }
@@ -207,20 +209,24 @@ namespace CustomPlantClass.Examples
                 j.Die(1);
             }
         }
+        [Obsolete("Use boardaction's CreateRadiation")]
         public static void CreateRadiation(Board board, Vector2 pos, PlantType fromType = PlantType.NuclearDoomCherry, int damage = 3600)
         {
+            /*
             GameObject gameObject = Instantiate(Resources.Load<GameObject>("plants/cherrybomb/nucleardoomcherry/Radiation"),pos,Quaternion.identity,board.transform);
-            Radiation component = gameObject.GetComponent<Radiation> ();
+            Radiation component = gameObject.GetComponent<RadiationEffect> ();
             component.fromType = fromType;
             component.damage = damage;
+            */
         }
-        public static (Crater,Doom) CreateNuclearCherry(Board board, int row, int col, int damage = 3600, bool enableRadiation = true, PlantType fromType = PlantType.NuclearDoomCherry,int bulletOffsetDegree = 10, bool isCrater = true)
+        public static (Crater crater,GameObject doom) CreateNuclearCherry(Board board, int row, int col, int damage = 3600, bool enableRadiation = true, PlantType fromType = PlantType.NuclearDoomCherry,int bulletOffsetDegree = 10, bool isCrater = true)
         {
-            Crater crater = board.boardAction.SetDoom (col, row, isCrater,false,default,0,0,null,false,fromType,0);
+            Crater crater = board.boardAction.SetDoom (col, row, isCrater,fromType:fromType);
+            Il2CppSystem.Collections.Generic.List<DoomEffect> effect = new();
             Vector2 pos = new(Mouse.Instance.GetBoxXFromColumn(col),Mouse.Instance.GetBoxYFromRow(row));
-            Doom doom = Doom.SetDoom (board, pos, DoomType.Nuclear, null, true);
+            var doom = Doom.SetDoom (board, pos, DoomType.Nuclear, null, true);
             if(enableRadiation)
-                CreateRadiation(board,pos,fromType,damage);
+                board.boardAction.CreateRadiation(Resources.Load<GameObject>("plants/cherrybomb/nucleardoomcherry/Radiation"),pos,damage,fromType);
             for( int i = 0 ; i < 360 ; i += bulletOffsetDegree)
             {
                 Bullet bullet = CreateBullet.Instance.SetBullet (pos.x, pos.y, row, BulletType.Bullet_nuclear, BulletMoveWay.Free, false);

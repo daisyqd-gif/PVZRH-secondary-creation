@@ -13,6 +13,7 @@ using CustomPlantClass.Main;
 using UI;
 using Random = UnityEngine.Random;
 using GameLevel.RogueShooting;
+using CustomPlantClass.Compatibility;
 
 namespace SuperRandomCollection
 {

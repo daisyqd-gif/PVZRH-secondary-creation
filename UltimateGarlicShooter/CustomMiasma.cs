@@ -1,9 +1,10 @@
 namespace UltimateGarlicShooter
 {
+    /*
     [HarmonyPatch(typeof(Miasma))]
     public class Miasma_Patch
     {
-        [HarmonyPatch(nameof(Miasma.Update))]
+        [HarmonyPatch(nameof(Miasma))]
         [HarmonyPrefix]
         public static bool Update_Prefix(ref Miasma __instance)
         {
@@ -147,4 +148,5 @@ namespace UltimateGarlicShooter
             return true;
         }
     }
+    */
 }

@@ -16,7 +16,7 @@ namespace UltimateSolarCoronaCabbage_Remade
         {
             if (Board.Instance == null)
                 return;
-            foreach (var plant in Board.Instance.boardEntity.plantArray)
+            foreach (var plant in Board.Instance.boardEntity.plants)
                 if ((plant != null && plant.thePlantType == Plugin.DataContainer.thePlantType) || SuperSolar.Instance != null)
                 {
                     var superSolar = Object.Instantiate(Plugin.DataContainer.superSolar, new Vector3(-25f, 33f, 0f), Quaternion.identity, plant.board.transform).GetComponent<SuperSolar>();

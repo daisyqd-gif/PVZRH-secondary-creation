@@ -1,3 +1,5 @@
+using CustomPlantClass.Compatibility;
+
 namespace UltimateSniper
 {
     public class UltimateFlameSniper : MonoBehaviour, IPlantTextHandler

@@ -137,7 +137,7 @@ namespace CharmSniper
                     GameAPP.PlaySound(0x3e, 0.2f, 1f);
                     GameAPP.PlaySound(0x3f, 0.2f, 1f);
                     Vector2 pos = target.axis.position;
-                    CreateParticle.SetParticle(0x14, new Vector2(pos.x, pos.y + 1.5f), target.theZombieRow, false);
+                    ParticleManager.Instance.SetParticle((ParticleType)0x14, new Vector2(pos.x, pos.y + 1.5f), target.theZombieRow, false);
                     plant.targetZombie = null;
                 }
                 if (target.theStatus == ZombieStatus.Dying || target.beforeDying)

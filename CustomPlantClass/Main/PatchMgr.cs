@@ -105,15 +105,28 @@ namespace CustomPlantClass
     [HarmonyPatch(typeof(TreasureData))]
     public static class TreasureDataPatch
     {
+        public static bool IsInit = false;
         [HarmonyPatch(nameof(TreasureData.GetCardLevel))]
         [HarmonyPrefix]
         public static bool GetCardLevel(TreasureData __instance, ref PlantType thePlantType, ref CardLevel __result)
         {
+            if (!IsInit)
+            {
+                foreach(var i in DataMgr.CustomCardLevel)
+                {
+                    if (!TypeMgr.RedPlant.Contains((PlantType)i.Key) && i.Value == CardLevel.Red)
+                    {
+                        TypeMgr.RedPlant.Add((PlantType)i.Key);
+                    }
+                }
+                IsInit = true;
+            }
             if (DataMgr.CustomCardLevel.ContainsKey((int)thePlantType))
             {
                 __result = DataMgr.CustomCardLevel[(int)thePlantType];
                 return false;
             }
+
             return true;
         }
     }
@@ -365,7 +378,7 @@ namespace CustomPlantClass
                         __instance.thePlantColumn,
                         __instance.thePlantRow,
                         __instance.thePlantType,
-                        null,
+                        p,
                         default,
                         true,
                         false,
@@ -685,6 +698,7 @@ namespace CustomPlantClass
         [HarmonyPrefix]
         public static bool AnimShoot_Prefix(Shooter __instance, ref Bullet __result)
         {
+            if(__instance == null) return true;
             foreach (var comp in __instance.GetComponents<MonoBehaviour>())
             {
                 if (comp is IRedirectAnimShoot)
@@ -695,10 +709,12 @@ namespace CustomPlantClass
             }
             return true;
         }
+        /*
         [HarmonyPatch(nameof(Shooter.AnimShoot2))]
         [HarmonyPrefix]
         public static bool AnimShoot2_Prefix(Shooter __instance)
         {
+            if(__instance == null) return true;
             foreach (var comp in __instance.GetComponents<MonoBehaviour>())
             {
                 if (comp is IRedirectAnimShoot2)
@@ -709,6 +725,7 @@ namespace CustomPlantClass
             }
             return true;
         }
+        */
     }
     [HarmonyPatch(typeof(Bullet_pea))]
     public static class Bullet_pea_Patch
@@ -1593,8 +1610,8 @@ namespace CustomPlantClass
         [HarmonyPatch(nameof(Mouse.LeftClickWithNothing))]
         public static void LeftClickWithNothing_Postfix(Mouse __instance)
         {
-            foreach (GameObject gameObject in (List<GameObject>)[..from RaycastHit2D raycastHit2D in
-                                           (RaycastHit2D[])Physics2D.RaycastAll(Camera.main.ScreenToWorldPoint(Input.mousePosition),
+            foreach (GameObject gameObject in (IEnumerable<GameObject>)[..from RaycastHit2D raycastHit2D in
+                                           Physics2D.RaycastAll(Camera.main.ScreenToWorldPoint(Input.mousePosition),
                                            Vector2.zero) select raycastHit2D.collider.gameObject])
                 if (gameObject.TryGetComponent<Plant>(out var plant))
                     if (plant.TryGetInterface<ICustomClick>(out var click))

@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using CustomPlantClass.Runtime.Core;
 using CustomPlantClass.Runtime.Tasks;
 
 namespace UltimateCherryFireShooter_Remade
@@ -209,7 +210,7 @@ namespace UltimateCherryFireShooter_Remade
             }
             catch( Exception e )
             {
-                global::CustomPlantClass.Runtime.Core.ModLogger.LogError(e.Message);
+                ModLogger.LogError(e.Message);
             }
         }
         public override Bullet Shoot_Custom()
@@ -269,7 +270,7 @@ namespace UltimateCherryFireShooter_Remade
             }
             catch( Exception e )
             {
-                global::CustomPlantClass.Runtime.Core.ModLogger.LogError(e.Message);
+                ModLogger.LogError(e.Message);
             }
         }
         public override void OnDie(Plant.DieReason reason)

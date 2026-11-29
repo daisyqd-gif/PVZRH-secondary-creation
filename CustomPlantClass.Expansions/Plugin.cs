@@ -1,3 +1,4 @@
+#pragma warning disable CS1591
 global using BepInEx;
 global using HarmonyLib;
 global using Il2CppInterop.Runtime.Injection;
@@ -9,7 +10,8 @@ global using System.IO;
 global using System.Reflection.PortableExecutable;
 global using Microsoft.CodeAnalysis;
 global using Microsoft.CodeAnalysis.CSharp;
-namespace CustomPlantClass.Main.BulletBehaviour
+global using CustomPlantClass.Main;
+namespace CustomPlantClass.Expansions
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
     public class Plugin : ModPlugin
@@ -22,8 +24,8 @@ namespace CustomPlantClass.Main.BulletBehaviour
     }
     public class MyPluginInfo
     {
-        public const string PluginGuid = "CustomPlantClass.Main.BulletBehaviour.Bepinex";
-        public const string PluginName = "CustomPlantClass.Main.BulletBehaviour";
+        public const string PluginGuid = "CustomPlantClass.Expansions.Bepinex";
+        public const string PluginName = "CustomPlantClass.Expansions";
         public const string PluginVersion = CustomPlantClass.MyPluginInfo.PluginVersion;
     }
 }

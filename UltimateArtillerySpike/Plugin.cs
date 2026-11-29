@@ -88,7 +88,7 @@ namespace UltimateArtillerySpike
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极重炮卷心瓜地刺",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry("收集落地子弹，使其再次攻向僵尸。向上弹开接近的僵尸，击飞时令僵尸头晕目眩。",recipe:("西瓜地刺","卷心刺"),attackinterval:(1000,1f),specialeffects: ["本行有其他植物的投掷子弹落地时，每0.7秒限一次，攻击并将一发相同的子弹弹向本行最近的僵尸，无索敌目标时也会原路返还","攻击时，将僵尸原地向上击飞短暂时间，对巨型僵尸效果变为1/3，直接将小鬼僵尸击出场外。无法击飞领袖僵尸和载具"],usageconditions:"旅行模式购买配方")    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry("收集落地子弹，使其再次攻向僵尸。向上弹开接近的僵尸，击飞时令僵尸头晕目眩。",recipe:("西瓜地刺","卷心刺"),attackinterval:(1000,1f),specialeffects: ["本行有其他植物的投掷子弹落地时，每0.7秒限一次，攻击并将一发相同的子弹弹向本行最近的僵尸，无索敌目标时也会原路返还","攻击时，将僵尸原地向上击飞短暂时间，对巨型僵尸效果变为1/3，直接将小鬼僵尸击出场外。无法击飞领袖僵尸和载具"],usageconditions:"旅行模式购买配方")    // Almanac description, use StringFormatter.CreateAlmanacEntry for automatic formatting
             };
 
             DataMgr.RegisterCustomPlant<MelonCaltrop, UltimateArtillerySpike>(Data);
@@ -134,7 +134,7 @@ namespace UltimateArtillerySpike
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极卷心瓜浮艇",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry("通过投下西瓜，提供近距离空中支援。","究极重炮卷心瓜地刺同人亚种",variantswitch:("铲除","三叶草"),attackinterval:(1000,1f),specialeffects: ["攻击时，向本格和左右两格各扔出一个爆炸卷心瓜"],usageconditions:"旅行模式购买配方")    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry("通过投下西瓜，提供近距离空中支援。","究极重炮卷心瓜地刺同人亚种",variantswitch:("铲除","三叶草"),attackinterval:(1000,1f),specialeffects: ["攻击时，向本格和左右两格各扔出一个爆炸卷心瓜"],usageconditions:"旅行模式购买配方")    // Almanac description, use StringFormatter.CreateAlmanacEntry for automatic formatting
             };
 
             DataMgr.RegisterCustomPlant<CabbageBlover, UltimateMelonCabbageBlover>(Data2);
@@ -147,12 +147,12 @@ namespace UltimateArtillerySpike
 
             CustomCore.RegisterCustomCherry(DataContainer.ParticleId,assetBundle.GetAsset<GameObject>("BombCloud"));
             //"霰弹枪：究极重炮卷心瓜地刺将分3行而不是1行触发。"
-            DataContainer.BuffID_Range = (UltiBuff)CustomCore.RegisterCustomBuff(DataMgr.FormatPlantBuff("霰弹枪",("重炮卷心瓜地刺","将分3行而不是1行触发"),("究极卷心瓜浮艇","词条效果尚未创建")),BuffType.UltimateBuff,()=> true, 5000,DataContainer.PlantId_Spike);
-            DataContainer.BuffID_Reduce = (UltiBuff)CustomCore.RegisterCustomBuff(DataMgr.FormatUpgradablePlantBuff("快速攻击",("重炮卷心瓜地刺","超级技能冷却降至 25 秒"),"超级技能冷却降至 12 秒",("究极卷心瓜浮艇","词条效果尚未创建"),"词条效果尚未创建"),BuffType.UltimateBuff,()=> true, 5000,DataContainer.PlantId_Spike,2,default);
+            DataContainer.BuffID_Range = (UltiBuff)CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("霰弹枪",("重炮卷心瓜地刺","将分3行而不是1行触发"),("究极卷心瓜浮艇","词条效果尚未创建")),BuffType.UltimateBuff,()=> true, 5000,DataContainer.PlantId_Spike);
+            DataContainer.BuffID_Reduce = (UltiBuff)CustomCore.RegisterCustomBuff(StringFormatter.FormatUpgradablePlantBuff("快速攻击",("重炮卷心瓜地刺","超级技能冷却降至 25 秒"),"超级技能冷却降至 12 秒",("究极卷心瓜浮艇","词条效果尚未创建"),"词条效果尚未创建"),BuffType.UltimateBuff,()=> true, 5000,DataContainer.PlantId_Spike,2,default);
             DataMgr.AddCustomStrongUltimatePlant
             (
                 DataContainer.PlantId_Spike,
-                DataMgr.FormatStrongUltimateUnlockBuff("究极重炮卷心瓜地刺","卷心菜地刺","西瓜地刺","究极卷心瓜浮艇","铲除","三叶草"),
+                StringFormatter.FormatStrongUltimateUnlockBuff("究极重炮卷心瓜地刺","卷心菜地刺","西瓜地刺","究极卷心瓜浮艇","铲除","三叶草"),
                 DataContainer.BuffID_Range,DataContainer.BuffID_Reduce, default, DataContainer.PlantId_Blover
             );
 

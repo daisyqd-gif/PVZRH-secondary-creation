@@ -12,9 +12,11 @@ namespace CustomPlantClass.Main
         public static TravelMgr TravelMgr => TravelMgr.Instance;
         public static Mouse Mouse => Mouse.Instance;
         public static TravelStore TravelStore => TravelStore.Instance;
+        public static bool IsTravelStore => TravelStore != null;
         public static TreasureManager TreasureManager => TreasureManager.Instance;
         public static GameAPP GameAPP => GameAPP.Instance;
     }
+    [Obsolete("Duplicate, use the normal InstanceManager")]
     public static class InstanceManager_Safe
     {
         private static T Require<T>(T instance, string name) where T : class

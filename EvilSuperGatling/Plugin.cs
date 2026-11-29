@@ -13,6 +13,7 @@ global using Unity.VisualScripting;
 global using Random = UnityEngine.Random;
 using System.Linq;
 using CustomPlantClass.Runtime.Core;
+using CustomPlantClass.Compatibility;
 namespace EvilSuperGatling
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
@@ -84,7 +85,7 @@ namespace EvilSuperGatling
                 CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
 
                 Name = "究极魔化机枪射手",           // Plant name (shown in UI)
-                AlmanacEntry = DataMgr.CreateAlmanacEntry("一轮发射六次豌豆，有概率一次发射大量随机豌豆。",usageconditions:"神秘模式",attackinterval:("1000×6",1),specialeffects : ["普通攻击时，每发子弹有2%概率触发大招：回复1倍韧性血量，5秒内无敌，每0.02秒散射3发伤害为1000的子弹"])    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry("一轮发射六次豌豆，有概率一次发射大量随机豌豆。",usageconditions:"神秘模式",attackinterval:("1000×6",1),specialeffects : ["普通攻击时，每发子弹有2%概率触发大招：回复1倍韧性血量，5秒内无敌，每0.02秒散射3发伤害为1000的子弹"])    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
             };
 
             DataMgr.RegisterCustomPlant<SuperSnowGatling, EvilSuperGatling>(Data);

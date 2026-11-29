@@ -152,7 +152,7 @@ namespace MegaGatlingExpansion
         {
             if (_plant != null && _plant.Active && _plant.board != null && !_plant.board.boardTag.isScaredyDream) //this can't be 9
             {
-                _plant.UpdateAttackCountDown();
+                _plant.UpdateAttackCountDown(1);
                 if (_plant.thePlantAttackCountDown < 0f)
                 {
                     _plant.thePlantAttackCountDown = _plant.thePlantAttackInterval * Random.Range(0.95f, 1.05f);

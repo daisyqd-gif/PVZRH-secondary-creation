@@ -31,7 +31,7 @@ Recommendations:
 10.Don't use confuserex or similar tools because they can always be removed and it also corrupts game data
 11.Open source your code with an open source lisence in github/gitee to allow others to contribute
 12.Always add preview guards/null checks to every custom component
-13.Never use ==null on monobehaviours but rather comp==null and comp.IsDestroyed()
+13.Never use ==null on monobehaviours but rather comp==null and comp.IsDestroyed() [!Ignore this!]
 14.For overriding il2cpp classes, always remember to add the 2 required constructor overloads and never override il2cpp monobehaviours:
         public insertClassNameHere(IntPtr ptr) : base(ptr) { }
         public insertClassNameHere() : base(ClassInjector.DerivedConstructorPointer<insertClassNameHere>()) => ClassInjector.DerivedConstructorBody(this);
@@ -76,17 +76,17 @@ namespace Template
         {
             // Fill out the plant metadata
             BaseCustomPlantData Data = new BaseCustomPlantData
-                (
-                PlantId = DataContainer.PlantId, // Automatically assigns a unique ID
+            (
+                DataContainer.PlantId, // Automatically assigns a unique ID
 
-                Prefab = assetBundle.GetAsset<GameObject>("xxxPrefab"),   // Main plant prefab, must copy an original prefab and delete the script component and then edit
-                Preview = assetBundle.GetAsset<GameObject>("xxxPreview") // Card preview prefab, hirearchy must be this
+                assetBundle.GetAsset<GameObject>("xxxPrefab"),   // Main plant prefab, must copy an original prefab and delete the script component and then edit
+                assetBundle.GetAsset<GameObject>("xxxPreview") // Card preview prefab, hirearchy must be this
                 /*
                     root-> transform, spriterenderer
                     nothing else
                 */
-                )
-                {
+            )
+            {
 
                 Fusions = new List<(ID, ID)>(), // Optional fusion recipes
 

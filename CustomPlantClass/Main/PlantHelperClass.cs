@@ -464,6 +464,7 @@ namespace CustomPlantClass.Main
                     await DelayTask.WaitForFixedUpdate(token);
                 }
                 while (a > 0f && !token.IsCanceled);
+                Destroy(line);
             }
             catch(Exception e)
             {
@@ -528,6 +529,7 @@ namespace CustomPlantClass.Main
                     await DelayTask.WaitForFixedUpdate(token);
                 }
                 while (a > 0f && !token.IsCanceled);
+                Destroy(line);
             }
             catch(Exception e)
             {

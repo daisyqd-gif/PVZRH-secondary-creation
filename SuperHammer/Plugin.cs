@@ -15,7 +15,7 @@ namespace SuperHammer
         public override void Load()
         {
             Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly());
-            id=Compatibility.CustomCore_Old.RegisterCustomBuff("锤子大大的威武",BuffType.AdvancedBuff,() => true,5000,PlantType.EndoFlame);
+            id=CustomCore.RegisterCustomBuff("锤子大大的威武",BuffType.AdvancedBuff,() => true,5000,PlantType.EndoFlame);
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }

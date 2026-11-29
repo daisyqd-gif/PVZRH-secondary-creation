@@ -51,7 +51,7 @@ namespace SniperBlover.BepInEx
                 IsUltimatePlant = true,
                 CardRepeatAmt = 1,
                 Name = "浮空狙击射手",
-                AlmanacEntry = DataMgr.CreateAlmanacEntry("定期狙击一只僵尸，造成高额伤害。", "removeifthisisdefaulted", new ValueTuple<string, string>("狙击射手", "三叶草"), new ValueTuple<int, float>(500, 3f), default(ValueTuple<int, float, string>), new string[] { "攻击方式：锁定最近的目标，直至其死亡。每第6次攻击爆头，造成100万伤害", "可以消耗机枪射手植物，生成狙击射手卡牌", "下方植物攻击间隔低于3秒时，自身攻速改为与其一致" }, new ValueTuple<string, string>("铲除", "三叶草"), "removeifthisisdefaulted", "removeifthisisdefaulted", "removeifthisisdefaulted", "removeifthisisdefaulted")
+                AlmanacEntry = StringFormatter.CreateAlmanacEntry("定期狙击一只僵尸，造成高额伤害。", "removeifthisisdefaulted", new ValueTuple<string, string>("狙击射手", "三叶草"), new ValueTuple<int, float>(500, 3f), default(ValueTuple<int, float, string>), new string[] { "攻击方式：锁定最近的目标，直至其死亡。每第6次攻击爆头，造成100万伤害", "可以消耗机枪射手植物，生成狙击射手卡牌", "下方植物攻击间隔低于3秒时，自身攻速改为与其一致" }, new ValueTuple<string, string>("铲除", "三叶草"), "removeifthisisdefaulted", "removeifthisisdefaulted", "removeifthisisdefaulted", "removeifthisisdefaulted")
             }.Register();
 			CustomCore.TypeMgrExtra.FlyingPlants.Add(PlantID);
 			ModLogger.LogInfo("SniperBlover.BepInEx", "SniperBlover" + " " + "4.0" + " loaded successfully.");

@@ -21,7 +21,7 @@ namespace UltiFireThree{
         public override void Load()
         {
             Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), null);
-            BuffID= (AdvBuff)Compatibility.CustomCore_Old.RegisterCustomBuff(
+            BuffID= (AdvBuff)CustomCore.RegisterCustomBuff(
                 "冰火两冲天: The ice and fire effects can now coexist, ultimate winter melon will fire to all zombies in its lane at the same time, and ultimate fire allpeater will cause the portaled effect.",
                 BuffType.AdvancedBuff, ()=>TravelStore.Instance != null && Board.Instance!=null && Lawnf.TravelUltimate((UltiBuff)40) && Lawnf.TravelUltimate((UltiBuff)41) && Lawnf.TravelAdvanced((AdvBuff)9) && Lawnf.TravelAdvanced((AdvBuff)8),
                 25000,PlantType.EndoFlame,1,default

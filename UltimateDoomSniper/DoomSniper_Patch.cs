@@ -140,8 +140,8 @@ namespace UltimateDoomSniper
                     {
                         __instance.attributeCount = 0;
                         var dmg=__instance.attackDamage * 72;
-                        __instance.board.boardAction.SetDoom(nearestZombie.Column, nearestZombie.theZombieRow, false, false, default, dmg*__instance.shootingLevel+dmg,
-                            0, null, true, __instance.thePlantType);
+                        __instance.board.boardAction.SetDoom(nearestZombie.Column, nearestZombie.theZombieRow, false, default, dmg*__instance.shootingLevel+dmg,
+                            null, true, __instance.thePlantType);
                     }
 
                     if (__instance.craze >= (Lawnf.TravelAdvanced(Plugin.Buff2) ? 50 : 100))
