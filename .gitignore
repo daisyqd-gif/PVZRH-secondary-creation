@@ -39,3 +39,6 @@ packages/
 Splash screen remover/
 7z.exe
 *.zip
+*.7z
+/lib/
+Build/
