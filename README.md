@@ -1,10 +1,6 @@
-![🌱PVZ Fusion Custom Plant Class Framework](https://forthebadge.com/api/badges/generate?panels=3&primaryLabel=pvzrh&secondaryLabel=Custom+plant+class+framework&primaryBGColor=%2331C4F3&primaryTextColor=%23FFFFFF&secondaryBGColor=%23389AD5&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=900&primaryLetterSpacing=2&primaryFontFamily=Roboto&primaryTextTransform=uppercase&secondaryFontSize=12&secondaryFontWeight=600&secondaryLetterSpacing=2&secondaryFontFamily=Montserrat&secondaryTextTransform=uppercase&tertiaryLabel=1.0.7&tertiaryBGColor=%232674A4&tertiaryTextColor=%23FFFFFF&tertiaryFontSize=12&tertiaryFontWeight=500&tertiaryLetterSpacing=2&tertiaryFontFamily=Roboto&tertiaryTextTransform=uppercase&scale=2&secondaryTextShadowColor=%23000000&secondaryTextShadowOffsetX=1.5&secondaryTextShadowOffsetY=1.5&secondaryTextShadowBlur=2)
+![🌱PVZ Fusion Custom Plant Class Framework](https://raw.githubusercontent.com/daisyqd-gif/pvzrh-mod-resources/refs/heads/main/image-removebg-preview%20(3).png)
 
 ---
-
-![C#](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Made+with&secondaryLabel=C%23%2014&primaryBGColor=%239179e4&primaryTextColor=%23FFFFFF&secondaryBGColor=%23389AD5&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=600&primaryLetterSpacing=2&primaryFontFamily=Roboto&primaryTextTransform=uppercase&secondaryFontSize=12&secondaryFontWeight=900&secondaryLetterSpacing=2&secondaryFontFamily=Montserrat&secondaryTextTransform=uppercase)
-
-[![forthebadge](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=NOTICE&secondaryLabel=Update+4.1&primaryBGColor=%23ff0000&primaryTextColor=%23ffffff&secondaryBGColor=%23ff5233&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=600&primaryLetterSpacing=2&primaryFontFamily=Roboto&primaryTextTransform=uppercase&secondaryFontSize=12&secondaryFontWeight=900&secondaryLetterSpacing=2&secondaryFontFamily=Montserrat&secondaryTextTransform=uppercase)](https://forthebadge.com)
 
 > [!IMPORTANT]
 > Customizelib is being migrated to this framework. Please understand that there are numerous bugs due to the latest update. Do not use gaoshu's mods with this framework as it will cause a catastrophic failure of the Runtime.CSharp module of the framework and break all mods that use Runtime.CSharp, RogueShootingManager, and BulletBehaviour. The developers of the framework are working hard to recreate these mods to be compatible with this framework.
@@ -66,8 +62,6 @@ This framework provides a unified API for extending PVZ Fusion without modifying
 [![API Documentation](https://gist.githubusercontent.com/cxmeel/0dbc95191f239b631c3874f4ccf114e2/raw/documentation_learn.svg)](https://github.com/daisyqd-gif/PVZRH-secondary-creation/blob/main/API.md)
 
 [![Static Badge](https://gist.githubusercontent.com/cxmeel/0dbc95191f239b631c3874f4ccf114e2/raw/download.svg)](https://github.com/daisyqd-gif/PVZRH-secondary-creation/releases)
-
-[![Static Badge](https://forthebadge.com/api/badges/generate?panels=3&primaryLabel=CustomizeLib&secondaryLabel=4.0&primaryBGColor=%2331C4F3&primaryTextColor=%23FFFFFF&secondaryBGColor=%23389AD5&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=600&primaryLetterSpacing=2&primaryFontFamily=Montserrat&primaryTextTransform=uppercase&secondaryFontSize=12&secondaryFontWeight=600&secondaryLetterSpacing=2&secondaryFontFamily=Montserrat&secondaryTextTransform=uppercase&tertiaryLabel=By+SalmonCN-RH&tertiaryBGColor=%232674A4&tertiaryTextColor=%23FFFFFF&tertiaryFontSize=12&tertiaryFontWeight=500&tertiaryLetterSpacing=2&tertiaryFontFamily=Roboto&tertiaryTextTransform=uppercase&primaryIcon=github&primaryIconColor=%23ffffff&primaryIconSize=16&primaryIconPosition=left)](https://pan.quark.cn/s/6461fdaccff5#/list/share/36e088bfe7cc4167ac502c32cad813b7)
 
 [⬆️ Back to table of contents](#table-of-contents)
 
@@ -449,8 +443,6 @@ namespace GatlingPea
 
 ## F# mod support
 
-![f#](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=Made+with&secondaryLabel=F%23&primaryBGColor=%2331C4F3&primaryTextColor=%23FFFFFF&secondaryBGColor=%23389AD5&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=600&primaryLetterSpacing=2&primaryFontFamily=Roboto&primaryTextTransform=uppercase&secondaryFontSize=12&secondaryFontWeight=900&secondaryLetterSpacing=2&secondaryFontFamily=Montserrat&secondaryTextTransform=uppercase&primaryIcon=fsharp&primaryIconColor=%23FFFFFF&primaryIconSize=16&primaryIconPosition=left)
-
 ![out of order](https://img.shields.io/badge/Out_Of_Order-2f6f9f)
 
 F# mods compile to .NET assemblies and can use the same BepInEx and framework APIs as C# mods. This section assumes you already know a programming language and focuses on project setup and interop.
@@ -528,8 +520,6 @@ The plugin entry point still has to inherit from `BasePlugin` and override
 requirements.
 
 ## Compile-on-the-go mods
-
-![c#](https://forthebadge.com/api/badges/generate?panels=2&primaryLabel=.Net&secondaryLabel=10&primaryBGColor=%2331C4F3&primaryTextColor=%23FFFFFF&secondaryBGColor=%23389AD5&secondaryTextColor=%23FFFFFF&primaryFontSize=12&primaryFontWeight=600&primaryLetterSpacing=2&primaryFontFamily=Roboto&primaryTextTransform=uppercase&secondaryFontSize=12&secondaryFontWeight=900&secondaryLetterSpacing=2&secondaryFontFamily=Montserrat&secondaryTextTransform=uppercase)
 
 Some mods are not big enough to need their own compiled plugin. Runtime mod compilation is when your mods are compiled at runtime.
 
