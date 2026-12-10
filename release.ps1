@@ -18,6 +18,27 @@ $releaseStopwatch = [Diagnostics.Stopwatch]::StartNew()
 $stagingRoot = $null
 $script:SevenZipPath = $null
 
+function Write-ReleaseLog {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Message,
+        [ValidateSet("INFO", "BUILD", "PACK", "SUCCESS", "WARNING", "ERROR")]
+        [string]$Level = "INFO"
+    )
+
+    $color = switch ($Level) {
+        "INFO" { "Cyan" }
+        "BUILD" { "Blue" }
+        "PACK" { "Magenta" }
+        "SUCCESS" { "Green" }
+        "WARNING" { "Yellow" }
+        "ERROR" { "Red" }
+    }
+
+    $timestamp = Get-Date -Format "HH:mm:ss"
+    Write-Host "[$timestamp] [$Level] $Message" -ForegroundColor $color
+}
+
 function New-ReleaseArchive {
     param(
         [string]$SourceDirectory,
@@ -31,6 +52,7 @@ function New-ReleaseArchive {
     $compressionStopwatch = [Diagnostics.Stopwatch]::StartNew()
     $sevenZipOutput = @()
     try {
+        Write-ReleaseLog -Level PACK -Message "Packing $ArchiveName.zip"
         $archiveArguments = @(
             "a"
             "-tzip"
@@ -66,8 +88,16 @@ function New-ReleaseArchive {
 
         foreach ($line in $sevenZipOutput) {
             $text = [string]$line
-            if ($text -match "(?i)\bwarning\b|\berror\b") {
+            if ($text -match "(?i)\bwarning\b") {
                 $script:ReleaseDiagnostics.Add($text)
+                Write-ReleaseLog -Level WARNING -Message "7-Zip: $text"
+            }
+            elseif ($text -match "(?i)\berror\b") {
+                $script:ReleaseDiagnostics.Add($text)
+                Write-ReleaseLog -Level ERROR -Message "7-Zip: $text"
+            }
+            elseif (-not [string]::IsNullOrWhiteSpace($text)) {
+                Write-ReleaseLog -Level INFO -Message "7-Zip: $text"
             }
         }
         if ($sevenZipExitCode -ne 0) {
@@ -80,6 +110,10 @@ function New-ReleaseArchive {
         $compressionStopwatch.Stop()
         Move-Item -LiteralPath $temporaryArchivePath -Destination $archivePath -Force
         $archiveFile = Get-Item -LiteralPath $archivePath
+        Write-ReleaseLog -Level SUCCESS -Message (
+            "Created {0} ({1:N0} bytes) in {2:N2}s" -f
+            $archiveFile.Name, $archiveFile.Length, $compressionStopwatch.Elapsed.TotalSeconds
+        )
         return [pscustomobject]@{
             Name            = $archiveFile.Name
             FullName        = $archiveFile.FullName
@@ -129,7 +163,8 @@ try {
     if (-not $script:SevenZipPath) {
         throw "7z.exe was not found. Place 7z.exe next to release.ps1, add it to PATH, or install it in the standard 7-Zip directory."
     }
-    Write-Host "Using 7-Zip: $script:SevenZipPath"
+
+    Write-ReleaseLog -Level INFO -Message "Using 7-Zip: $script:SevenZipPath"
 
     [xml]$solution = Get-Content -LiteralPath $solutionPath -Raw
     $solutionProjects = @(
@@ -151,25 +186,40 @@ try {
     if ($frameworkProjects.Count -eq 0) {
         throw "No CustomPlantClass projects were found in $solutionPath."
     }
+    Write-ReleaseLog -Level INFO -Message (
+        "Selected {0} mod projects; excluding CustomPlantClass projects, Splash screen remover, and UltiFireThree." -f
+        $projects.Count
+    )
 
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
     $stagingRoot = Join-Path ([IO.Path]::GetTempPath()) "PVZRH-release-$PID"
     New-Item -ItemType Directory -Path $stagingRoot -Force | Out-Null
 
-    Write-Host "Building solution in $Configuration configuration..."
-    $buildOutput = @(
-        & dotnet build $solutionPath --configuration $Configuration -p:DebugType=embedded 2>&1
-    )
-    $buildExitCode = $LASTEXITCODE
-    foreach ($line in $buildOutput) {
-        $text = [string]$line
-        if ($text -match "(?i)\bwarning\b|\berror\b") {
-            $script:ReleaseDiagnostics.Add($text)
+    $buildStopwatch = [Diagnostics.Stopwatch]::StartNew()
+    Write-ReleaseLog -Level BUILD -Message "Building $solutionPath in $Configuration configuration with embedded symbols."
+    & dotnet build $solutionPath --configuration $Configuration -p:DebugType=embedded 2>&1 |
+        ForEach-Object {
+            $text = [string]$_
+        if ($text -match "(?i)\bwarning\s+[A-Z]+\d+\b") {
+                $script:ReleaseDiagnostics.Add($text)
+                Write-ReleaseLog -Level WARNING -Message $text
+            }
+        elseif ($text -match "(?i)\berror\s+[A-Z]+\d+\b") {
+                $script:ReleaseDiagnostics.Add($text)
+                Write-ReleaseLog -Level ERROR -Message $text
+            }
+            else {
+                Write-Host "  $text" -ForegroundColor DarkGray
+            }
         }
-    }
+    $buildExitCode = $LASTEXITCODE
+    $buildStopwatch.Stop()
     if ($buildExitCode -ne 0) {
         throw "Solution build failed (exit code $buildExitCode)."
     }
+    Write-ReleaseLog -Level SUCCESS -Message (
+        "Solution build completed successfully in {0:N2}s." -f $buildStopwatch.Elapsed.TotalSeconds
+    )
 
     $firstFrameworkProjectPath = Join-Path $PSScriptRoot $frameworkProjects[0]
     [xml]$firstFrameworkProject = Get-Content -LiteralPath $firstFrameworkProjectPath -Raw
@@ -192,6 +242,49 @@ try {
         throw "No non-XML CustomPlantClass files were found in $frameworkOutputDirectory."
     }
 
+    $nugetPackageRoot = if ($env:NUGET_PACKAGES) {
+        $env:NUGET_PACKAGES
+    }
+    else {
+        Join-Path $env:USERPROFILE ".nuget\packages"
+    }
+    $compilerPackageDirectories = @(
+        (Join-Path $nugetPackageRoot "microsoft.codeanalysis.csharp\4.8.0\lib\net6.0"),
+        (Join-Path $nugetPackageRoot "microsoft.codeanalysis.common\4.8.0\lib\net6.0")
+    )
+    $compilerFiles = @(
+        (Join-Path $compilerPackageDirectories[0] "Microsoft.CodeAnalysis.CSharp.dll"),
+        (Join-Path $compilerPackageDirectories[1] "Microsoft.CodeAnalysis.dll"),
+        (Join-Path $nugetPackageRoot "system.collections.immutable\7.0.0\lib\net6.0\System.Collections.Immutable.dll"),
+        (Join-Path $nugetPackageRoot "system.reflection.metadata\7.0.0\lib\net6.0\System.Reflection.Metadata.dll"),
+        (Join-Path $nugetPackageRoot "system.runtime.compilerservices.unsafe\6.0.0\lib\net6.0\System.Runtime.CompilerServices.Unsafe.dll")
+    )
+    $missingCompilerFiles = @(
+        $compilerFiles | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }
+    )
+    if ($missingCompilerFiles.Count -gt 0) {
+        throw "Required Microsoft.CodeAnalysis runtime files are missing from the NuGet cache: $($missingCompilerFiles -join ', '). Restore the solution packages and retry."
+    }
+    $compilerLocaleFiles = @{}
+    foreach ($culture in @("zh-Hans", "zh-Hant")) {
+        $cultureFiles = @(
+            foreach ($packageDirectory in $compilerPackageDirectories) {
+                $cultureDirectory = Join-Path $packageDirectory $culture
+                if (Test-Path -LiteralPath $cultureDirectory -PathType Container) {
+                    Get-ChildItem -LiteralPath $cultureDirectory -File -Filter "*.resources.dll"
+                }
+            }
+        )
+        if ($cultureFiles.Count -eq 0) {
+            throw "No Microsoft.CodeAnalysis locale resources were found for $culture."
+        }
+        $compilerLocaleFiles[$culture] = $cultureFiles
+    }
+    Write-ReleaseLog -Level INFO -Message (
+        "Prepared {0} compiler dependencies and locale resources for {1}." -f
+        $compilerFiles.Count, ($compilerLocaleFiles.Keys -join ", ")
+    )
+
     $developerPackDirectory = Join-Path $stagingRoot "CustomPlantClass-DeveloperPack"
     New-Item -ItemType Directory -Path $developerPackDirectory -Force | Out-Null
     Copy-Item -LiteralPath $frameworkFiles.FullName -Destination $developerPackDirectory
@@ -200,13 +293,23 @@ try {
     $allModsPluginsDirectory = Join-Path $allModsDirectory "BepInEx\plugins"
     $allModsAssembliesDirectory = Join-Path $allModsPluginsDirectory "Mods"
     $allModsCustomPlantClassDirectory = Join-Path $allModsPluginsDirectory "CustomPlantClass"
+    $allModsCompilerDirectory = Join-Path $allModsPluginsDirectory "Compiler"
     New-Item -ItemType Directory -Path (Join-Path $allModsDirectory "BepInEx\core") -Force | Out-Null
     New-Item -ItemType Directory -Path $allModsAssembliesDirectory -Force | Out-Null
     New-Item -ItemType Directory -Path $allModsCustomPlantClassDirectory -Force | Out-Null
+    New-Item -ItemType Directory -Path $allModsCompilerDirectory -Force | Out-Null
     Copy-Item -LiteralPath $releaseFrameworkFiles.FullName -Destination $allModsCustomPlantClassDirectory
+    Copy-Item -LiteralPath $compilerFiles -Destination $allModsCompilerDirectory
+    foreach ($culture in $compilerLocaleFiles.Keys) {
+        $cultureDirectory = Join-Path $allModsCompilerDirectory $culture
+        New-Item -ItemType Directory -Path $cultureDirectory -Force | Out-Null
+        Copy-Item -LiteralPath $compilerLocaleFiles[$culture].FullName -Destination $cultureDirectory
+    }
     $allModsFileNames = @{}
 
+    $modIndex = 0
     foreach ($relativeProjectPath in $projects) {
+        $modIndex++
         $projectPath = Join-Path $PSScriptRoot $relativeProjectPath
         if (-not (Test-Path -LiteralPath $projectPath)) {
             throw "Project listed in the solution was not found: $projectPath"
@@ -234,15 +337,26 @@ try {
         }
 
         $modName = [IO.Path]::GetFileNameWithoutExtension($projectPath)
+        Write-ReleaseLog -Level INFO -Message (
+            "Staging mod {0}/{1}: {2} ({3})" -f $modIndex, $projects.Count, $modName, $assemblyName
+        )
         $stagingDirectory = Join-Path $stagingRoot $modName
         $pluginsDirectory = Join-Path $stagingDirectory "BepInEx\plugins"
         $modsDirectory = Join-Path $pluginsDirectory "Mods"
         $customPlantClassDirectory = Join-Path $pluginsDirectory "CustomPlantClass"
+        $compilerDirectory = Join-Path $pluginsDirectory "Compiler"
         $coreDirectory = Join-Path $stagingDirectory "BepInEx\core"
         New-Item -ItemType Directory -Path $modsDirectory -Force | Out-Null
         New-Item -ItemType Directory -Path $customPlantClassDirectory -Force | Out-Null
+        New-Item -ItemType Directory -Path $compilerDirectory -Force | Out-Null
         New-Item -ItemType Directory -Path $coreDirectory -Force | Out-Null
         Copy-Item -LiteralPath $assemblyPath -Destination $modsDirectory
+        Copy-Item -LiteralPath $compilerFiles -Destination $compilerDirectory
+        foreach ($culture in $compilerLocaleFiles.Keys) {
+            $cultureDirectory = Join-Path $compilerDirectory $culture
+            New-Item -ItemType Directory -Path $cultureDirectory -Force | Out-Null
+            Copy-Item -LiteralPath $compilerLocaleFiles[$culture].FullName -Destination $cultureDirectory
+        }
 
         $fileName = [IO.Path]::GetFileName($assemblyPath)
         if ($allModsFileNames.ContainsKey($fileName)) {
@@ -256,21 +370,25 @@ try {
         $archiveResults.Add($archiveResult)
 
         Remove-Item -LiteralPath $stagingDirectory -Recurse -Force
-        Write-Host "Created $($archiveResult.FullName)"
     }
 
+    Write-ReleaseLog -Level INFO -Message "Packing the CustomPlantClass developer pack."
     $developerArchiveResult = New-ReleaseArchive -SourceDirectory $developerPackDirectory `
         -ArchiveName "CustomPlantClass-DeveloperPack" -DestinationDirectory $OutputDirectory -FilesAtRoot
     $archiveResults.Add($developerArchiveResult)
-    Write-Host "Created $($developerArchiveResult.FullName)"
 
+    Write-ReleaseLog -Level INFO -Message "Packing the combined archive with all selected mods."
     $allModsArchiveResult = New-ReleaseArchive -SourceDirectory $allModsDirectory `
         -ArchiveName "AllMods" -DestinationDirectory $OutputDirectory
     $archiveResults.Add($allModsArchiveResult)
-    Write-Host "Created $($allModsArchiveResult.FullName)"
+    Write-ReleaseLog -Level SUCCESS -Message (
+        "All release archives created in $([IO.Path]::GetFullPath($OutputDirectory))."
+    )
 }
 catch {
-    $script:ReleaseDiagnostics.Add("ERROR: $($_.Exception.Message)")
+    $message = $_.Exception.Message
+    $script:ReleaseDiagnostics.Add("ERROR: $message")
+    Write-ReleaseLog -Level ERROR -Message $message
 }
 finally {
     if ($stagingRoot -and (Test-Path -LiteralPath $stagingRoot)) {
@@ -278,27 +396,35 @@ finally {
             Remove-Item -LiteralPath $stagingRoot -Recurse -Force
         }
         catch {
-            $script:ReleaseDiagnostics.Add("ERROR: Failed to clean staging directory: $($_.Exception.Message)")
+            $message = "Failed to clean staging directory: $($_.Exception.Message)"
+            $script:ReleaseDiagnostics.Add("ERROR: $message")
+            Write-ReleaseLog -Level ERROR -Message $message
         }
     }
 
     $releaseStopwatch.Stop()
-    Write-Host "`nWarnings and errors:"
+    Write-Host "`nWarnings and errors:" -ForegroundColor Cyan
     if ($script:ReleaseDiagnostics.Count -eq 0) {
-        Write-Host "  None."
+        Write-ReleaseLog -Level SUCCESS -Message "None."
     }
     else {
         foreach ($diagnostic in $script:ReleaseDiagnostics) {
-            Write-Host "  $diagnostic"
+            if ($diagnostic -like "ERROR:*") {
+                Write-ReleaseLog -Level ERROR -Message $diagnostic
+            }
+            else {
+                Write-ReleaseLog -Level WARNING -Message $diagnostic
+            }
         }
     }
 
-    Write-Host "`nRelease summary:"
+    Write-Host "`nRelease summary:" -ForegroundColor Cyan
     if ($archiveResults.Count -eq 0) {
-        Write-Host "  No ZIP files were created."
+        Write-ReleaseLog -Level WARNING -Message "No ZIP files were created."
     }
     else {
-        "{0,-42} {1,14} {2,16}" -f "File", "Size", "Compression time" | Write-Host
+        Write-Host ("{0,-42} {1,14} {2,16}" -f "File", "Size", "Compression time") `
+            -ForegroundColor Cyan
         foreach ($archive in $archiveResults) {
             $size = if ($archive.SizeBytes -ge 1GB) {
                 "{0:N2} GB" -f ($archive.SizeBytes / 1GB)
@@ -312,13 +438,17 @@ finally {
             else {
                 "$($archive.SizeBytes) B"
             }
-            "{0,-42} {1,14} {2,13:N2} s" -f $archive.Name, $size, $archive.CompressionTime.TotalSeconds |
-                Write-Host
+            Write-Host (
+                "{0,-42} {1,14} {2,13:N2} s" -f
+                $archive.Name, $size, $archive.CompressionTime.TotalSeconds
+            ) -ForegroundColor Green
         }
     }
 
-    Write-Host ("  Total elapsed time: {0:N2} s" -f $releaseStopwatch.Elapsed.TotalSeconds)
-    Write-Host "`nPress any key to exit..."
+    Write-ReleaseLog -Level INFO -Message (
+        "Total elapsed time: {0:N2}s" -f $releaseStopwatch.Elapsed.TotalSeconds
+    )
+    Write-Host "`nPress any key to exit..." -ForegroundColor DarkCyan
     $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
 }
 
