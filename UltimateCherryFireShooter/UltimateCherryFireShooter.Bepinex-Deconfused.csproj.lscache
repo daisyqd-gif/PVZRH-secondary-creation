@@ -1,0 +1,196 @@
+version=2.2
+
+# This file caches language service data to improve the performance of C# Dev Kit.
+# It is not intended for manual editing. It can safely be deleted and will be
+# regenerated automatically. For more information, see https://aka.ms/lscache
+#
+# To control where cache files are stored, use the following VS Code setting:
+#   "dotnet.projectsystem.cacheInProjectFolder": true
+
+[project]
+project=UltimateCherryFireShooter.Bepinex-Deconfused.csproj
+language=C#
+primary
+lastDtbSucceeded
+
+[properties]
+AssemblyName=UltimateCherryFireShooter.Bepinex-Deconfused
+BaseIntermediateOutputPath=obj/
+BaseOutputPath=bin/
+MaxSupportedLangVersion=10.0
+OutputType=Library
+ProjectAssetsFile=<PATH>obj/project.assets.json
+RootNamespace=UltimateCherryFireShooter.Bepinex-Deconfused
+TargetFramework=net6.0
+TargetFrameworkIdentifier=.NETCoreApp
+TargetFrameworkVersion=v6.0
+TargetPath=<PATH>../Build/net6.0/UltimateCherryFireShooter.Bepinex-Deconfused.dll
+TargetRefPath=<PATH>obj/Debug/net6.0/ref/UltimateCherryFireShooter.Bepinex-Deconfused.dll
+TemporaryDependencyNodeTargetIdentifier=net6.0
+
+[commandLineArguments]
+/noconfig
+/unsafe-
+/checked-
+/nowarn:1701,1702,1701,1702,8002
+/fullpaths
+/nostdlib+
+/errorreport:prompt
+/warn:6
+/define:TRACE;DEBUG;NET;NET6_0;NETCOREAPP;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NETCOREAPP1_0_OR_GREATER;NETCOREAPP1_1_OR_GREATER;NETCOREAPP2_0_OR_GREATER;NETCOREAPP2_1_OR_GREATER;NETCOREAPP2_2_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER
+/highentropyva+
+/nullable:disable
+/debug+
+/debug:portable
+/filealign:512
+/optimize-
+/out:obj/Debug/net6.0/UltimateCherryFireShooter.Bepinex-Deconfused.dll
+/refout:obj/Debug/net6.0/refint/UltimateCherryFireShooter.Bepinex-Deconfused.dll
+/target:library
+/warnaserror-
+/utf8output
+/deterministic+
+/langversion:10.0
+/warnaserror+:NU1605
+
+[sourceFiles]
+obj/Debug/net6.0/
+ .NETCoreApp,Version=v6.0.AssemblyAttributes.cs
+ UltimateCherryFireShooter.Bepinex-Deconfused.AssemblyInfo.cs
+PatchMgr.cs
+Plugin.cs
+UltimateCherryFireShooter.cs
+
+[frameworkPacks]
+Microsoft.NETCore.App.Ref
+
+[metadataReferences]
+../lib/
+ BepInEx/
+  core/
+   0Harmony.dll
+   BepInEx.Core.dll
+   BepInEx.Preloader.Core.dll
+   BepInEx.Unity.Common.dll
+   BepInEx.Unity.IL2CPP.dll
+   Il2CppInterop.Common.dll
+   Il2CppInterop.HarmonySupport.dll
+   Il2CppInterop.Runtime.dll
+   MonoMod.RuntimeDetour.dll
+   MonoMod.Utils.dll
+   SemanticVersioning.dll
+   StableNameDotNet.dll
+  interop/
+   Assembly-CSharp.dll
+   Core.dll
+   Il2Cppmscorlib.dll
+   Il2CppSystem.Configuration.dll
+   Il2CppSystem.Core.dll
+   Il2CppSystem.dll
+   Unity.2D.Animation.Runtime.dll
+   Unity.Burst.dll
+   Unity.Burst.Unsafe.dll
+   Unity.Collections.dll
+   Unity.Collections.LowLevel.ILSupport.dll
+   Unity.InternalAPIEngineBridge.001.dll
+   Unity.Mathematics.dll
+   Unity.RenderPipeline.Universal.ShaderLibrary.dll
+   Unity.RenderPipelines.Core.Runtime.dll
+   Unity.RenderPipelines.Universal.Runtime.dll
+   Unity.TextMeshPro.dll
+   Unity.VisualScripting.Core.dll
+   UnityEngine.AccessibilityModule.dll
+   UnityEngine.AIModule.dll
+   UnityEngine.AndroidJNIModule.dll
+   UnityEngine.AnimationModule.dll
+   UnityEngine.AssetBundleModule.dll
+   UnityEngine.AudioModule.dll
+   UnityEngine.ClothModule.dll
+   UnityEngine.ClusterInputModule.dll
+   UnityEngine.ClusterRendererModule.dll
+   UnityEngine.ContentLoadModule.dll
+   UnityEngine.CoreModule.dll
+   UnityEngine.CrashReportingModule.dll
+   UnityEngine.DirectorModule.dll
+   UnityEngine.dll
+   UnityEngine.DSPGraphModule.dll
+   UnityEngine.GameCenterModule.dll
+   UnityEngine.GIModule.dll
+   UnityEngine.GridModule.dll
+   UnityEngine.HotReloadModule.dll
+   UnityEngine.ImageConversionModule.dll
+   UnityEngine.IMGUIModule.dll
+   UnityEngine.InputLegacyModule.dll
+   UnityEngine.InputModule.dll
+   UnityEngine.JSONSerializeModule.dll
+   UnityEngine.LocalizationModule.dll
+   UnityEngine.ParticleSystemModule.dll
+   UnityEngine.PerformanceReportingModule.dll
+   UnityEngine.Physics2DModule.dll
+   UnityEngine.PhysicsModule.dll
+   UnityEngine.ProfilerModule.dll
+   UnityEngine.PropertiesModule.dll
+   UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll
+   UnityEngine.ScreenCaptureModule.dll
+   UnityEngine.SharedInternalsModule.dll
+   UnityEngine.SpriteMaskModule.dll
+   UnityEngine.SpriteShapeModule.dll
+   UnityEngine.StreamingModule.dll
+   UnityEngine.SubstanceModule.dll
+   UnityEngine.SubsystemsModule.dll
+   UnityEngine.TerrainModule.dll
+   UnityEngine.TerrainPhysicsModule.dll
+   UnityEngine.TextCoreFontEngineModule.dll
+   UnityEngine.TextCoreTextEngineModule.dll
+   UnityEngine.TextRenderingModule.dll
+   UnityEngine.TilemapModule.dll
+   UnityEngine.TLSModule.dll
+   UnityEngine.UmbraModule.dll
+   UnityEngine.UnityAnalyticsCommonModule.dll
+   UnityEngine.UnityAnalyticsModule.dll
+   UnityEngine.UnityConnectModule.dll
+   UnityEngine.UnityCurlModule.dll
+   UnityEngine.UnityTestProtocolModule.dll
+   UnityEngine.UnityWebRequestAssetBundleModule.dll
+   UnityEngine.UnityWebRequestAudioModule.dll
+   UnityEngine.UnityWebRequestModule.dll
+   UnityEngine.UnityWebRequestTextureModule.dll
+   UnityEngine.UnityWebRequestWWWModule.dll
+   UnityEngine.VehiclesModule.dll
+   UnityEngine.VFXModule.dll
+   UnityEngine.VideoModule.dll
+   UnityEngine.VirtualTexturingModule.dll
+   UnityEngine.VRModule.dll
+   UnityEngine.WindModule.dll
+   UnityEngine.XRModule.dll
+  plugins/
+   CustomizeLib.BepInEx.dll
+   CustomPlant.dll
+   CustomPlant.RogueShootingManager.dll
+   CustomPlantClass.Networking.dll
+   CustomPlantClass.Runtime.Tasks.dll
+ DummyDll/
+  UniTask.dll
+  UnityEngine.UI.dll
+  UnityEngine.UIElementsModule.dll
+  UnityEngine.UIModule.dll
+
+[analyzerReferences]
+<NETSDK>/Sdks/Microsoft.NET.Sdk/analyzers/
+ Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
+ Microsoft.CodeAnalysis.NetAnalyzers.dll
+
+[sdkAnalyzerConfigPolicy]
+Microsoft.NET.Sdk/analyzers
+
+[analyzerConfigFiles]
+obj/Debug/net6.0/UltimateCherryFireShooter.Bepinex-Deconfused.GeneratedMSBuildEditorConfig.editorconfig
+
+[embeddedResources]
+cherryfireshooter
+
+[projectReferences]
+
+[capabilities]
+Pack
+SupportsHotReload
