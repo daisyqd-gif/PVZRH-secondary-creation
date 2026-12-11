@@ -47,4 +47,11 @@ global using Object = UnityEngine.Object;
 global using Debug = UnityEngine.Debug;
 global using File = System.IO.File;
 [assembly: CustomPlantClass.Runtime.Core.CustomMod(CustomPlantClass.MyPluginInfo.PluginName)]
-namespace CustomPlantClass;
+namespace CustomPlantClass
+{
+    /// <summary/>
+    public static class Header
+    {
+        
+    }
+}
