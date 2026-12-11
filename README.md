@@ -587,7 +587,7 @@ public class MyCustomPlant : Plant
 }
 ```
 
-Then, you must register it to il2cpp. Add a reference to `CustomPlantClass.Unmanaged` and use `Il2CppSubclassRegistration.RegisterSubclass<T1,T2>(Harmony harmony)`. This class is currently internal as it is not ready to be used yet. Currently, just use `ClassInjector.RegisterTypeInIl2Cpp<T>()`. Crashing may still happen if it is used. The current only stable usage is to only subclass `Il2CppSystem.Object` or unity lifecycle classes like `MonoBehaviour`.
+Then, you must register it to il2cpp. Add a reference to `CustomPlantClass.Unmanaged` and use `Il2CppSubclassRegistration.RegisterSubclass<T1,T2>(Harmony harmony)`. Crashing may still happen if it is used. The current only stable usage is to only subclass `Il2CppSystem.Object` or unity lifecycle classes like `MonoBehaviour`.
 
 
 
