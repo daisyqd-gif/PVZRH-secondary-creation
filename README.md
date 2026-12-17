@@ -1,28 +1,15 @@
 ![🌱PVZ Fusion Custom Plant Class Framework](https://raw.githubusercontent.com/daisyqd-gif/pvzrh-mod-resources/refs/heads/main/image-removebg-preview%20(3).png)
 
+![GitHub Issues](https://img.shields.io/github/issues/daisyqd-gif/PVZRH-secondary-creation?style=flat-square&label=Help%20wanted) ![GitHub Release Date](https://img.shields.io/github/release-date/daisyqd-gif/PVZRH-secondary-creation?style=flat-square) ![GitHub Release](https://img.shields.io/github/v/release/daisyqd-gif/PVZRH-secondary-creation?include_prereleases&style=flat-square)
+
+
 ---
 
 > [!IMPORTANT]
-> Customizelib is being migrated to this framework. Please understand that there are numerous bugs due to the latest update. Do not use gaoshu's mods with this framework as it will cause a catastrophic failure of the Runtime.CSharp module of the framework and break all mods that use Runtime.CSharp, RogueShootingManager, and BulletBehaviour. The developers of the framework are working hard to recreate these mods to be compatible with this framework.
-
-- [x] Ultimate garlic shooter
-- [x] Ultimate cherry fire shooter
-- [x] Ultimate solar corona cabbage
-- [x] Ultimate flame gatling
-- [x] Ultimate cherry sniper chomper
-- [ ] Sniper dlc
-- [ ] Ultimate destroyer gatling
-- [ ] Ultimate frost cattail
-- [ ] Ultimate lave melon
-- [ ] Ultimate doom mine
-- [ ] Super big gatling
-- [ ] Obsidian chomper / Obsidian dragon chomper
-- [ ] Abyssal devil chomper
-- [ ] Ultimate edelman alloy tall nut / chomper
-- [ ] Ultimate explode cherry shooter
+> Customizelib is being migrated to this framework. Please understand that there are numerous bugs due to the latest update.
 
 A modular, extensible gameplay framework for Plants vs. Zombies Fusion that allows modders to create custom plants, zombies, effects, projectiles, and gameplay systems using clean C# APIs.
-> Note: .Net 8.0 or .Net 10.0 might have to be installed for some mods to work. If ususual errors start appearing, try instaling .Net runtime 8.0 or 10.0
+> Note: .Net 6.0 might have to be installed for some mods to work. If ususual errors start appearing, try instaling .Net runtime [https://dotnet.microsoft.com/en-us/download/dotnet/6.0](6.0). Ignore the deprecation warning and look for the .NET Runtime 6.0.xx. If you are a developer, install the .NET SDK with the .NET install tool in vscode instead. Do not use .NET 4 as it can't run the mod (you shouldn't anyways since BepInEx uses .NET 6).
 >
 ## Table of contents
 
@@ -561,7 +548,7 @@ public static class InGameText_ShowText_Patch
 
 > Note: runtime compile mods require `CustomPlantClass.Runtime.CSharp.dll` to load.
 
-## Subclassing Il2Cpp classes:
+## Subclassing Il2Cpp classes
 
 > [!CAUTION]
 > This feature is experimental and crashes may happen.
@@ -587,7 +574,7 @@ public class MyCustomPlant : Plant
 }
 ```
 
-Then, you must register it to il2cpp. Add a reference to `CustomPlantClass.Unmanaged` and use `Il2CppSubclassRegistration.RegisterSubclass<T1,T2>(Harmony harmony)`. This class is currently internal as it is not ready to be used yet. Currently, just use `ClassInjector.RegisterTypeInIl2Cpp<T>()`. Crashing may still happen if it is used. The current only stable usage is to only subclass `Il2CppSystem.Object` or unity lifecycle classes like `MonoBehaviour`.
+Then, you must register it to il2cpp. Add a reference to `CustomPlantClass.Unmanaged` and use `Il2CppSubclassRegistration.RegisterSubclass<T1,T2>(Harmony harmony)`. Crashing may still happen if it is used. The current only stable usage is to only subclass `Il2CppSystem.Object` or unity lifecycle classes like `MonoBehaviour`.
 
 
 

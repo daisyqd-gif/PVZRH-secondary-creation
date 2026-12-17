@@ -196,6 +196,8 @@ namespace FreezingCherry.BepInEx
                 ModRegistryManager.AddToRegistry<(BulletType,int,Action<Plant, Bullet,bool>?)>("CherryBullets",(BulletType.Bullet_cherryJalapeno,30,null));
             }
             new RSCore(this);
+            CustomCore.TypeMgrExtra.LevelPlants[Regular_PlantID] = CardLevel.Purple;
+            CustomCore.TypeMgrExtra.LevelPlants[Ultimate_PlantID] = CardLevel.Gold;
         }
     }
 

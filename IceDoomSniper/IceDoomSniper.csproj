@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\CompileProperty.props" />
+  <Import Project="$(MSBuildThisFileDirectory)..\ModReferences.props" />
+
+  <ItemGroup>
+    <EmbeddedResource Include="icedoomsniperpea" />
+    <EmbeddedResource Include="icedoomsupergatling" />
+  </ItemGroup>
+
+
+</Project>

@@ -23,12 +23,17 @@ namespace CustomPlantClass.Registry
         /// <param name="description">The setting's description(can be a blank string if if is not needed)</param>
         /// <param name="callBack">This is called when the setting is changed.</param>
         /// <param name="defaultVal">The default value</param>
-        public static void CreateConfigRegistry<T>(string modName, string settingName, string description, Action<ConfigEntry<T>> callBack, T defaultVal = default!)
+        /// <param name="onInitialize">Action to run when initialized</param>
+        public static void CreateConfigRegistry<T>(string modName, string settingName, string description, Action<ConfigEntry<T>> callBack,  T defaultVal = default!, Action<ConfigEntry<T>> onInitialize = null)
         {
             Plugin.QueueOrExecute(() => 
             {
                 var entry = _cfg.Bind("Mods", $"{modName} : {settingName}", defaultVal, new ConfigDescription(description));
                 entry.SettingChanged+= (_,_) => callBack(entry);
+                if(onInitialize != null)
+                {
+                    onInitialize(entry);
+                }
             });
         }
         /// <summary>
@@ -51,6 +56,30 @@ namespace CustomPlantClass.Registry
             });
         }
         /// <summary>
+        /// Creates a dropdown config entry.
+        /// </summary>
+        /// <typeparam name="T">The type of the config entry(It is recommended that you use a basic type)</typeparam>
+        /// <param name="modName">The name of the mod</param>
+        /// <param name="settingName">The name of the setting</param>
+        /// <param name="description">The setting's description(can be a blank string if if is not needed)</param>
+        /// <param name="callBack">This is called when the setting is changed.</param>
+        /// <param name="defaultVal">The default value</param>
+        /// <param name="acceptableValues">Values present in the dropdown</param>
+        /// <param name="onInitialize">Action to run when initialized</param>
+        public static void CreateConfigRegistry<T>(string modName, string settingName, string description, Action<ConfigEntry<T>> callBack, T defaultVal = default!, Action<ConfigEntry<T>> onInitialize = null, params T[] acceptableValues) where T : IEquatable<T>
+        {
+            var accList = new AcceptableValueList<T>(acceptableValues);
+            Plugin.QueueOrExecute(() => 
+            {
+                var entry = _cfg.Bind("Mods", $"{modName} : {settingName}", defaultVal, new ConfigDescription(description, accList));
+                entry.SettingChanged+= (_,_) => callBack(entry);
+                if(onInitialize != null)
+                {
+                    onInitialize(entry);
+                }
+            });
+        }
+        /// <summary>
         /// Creates a ranged config entry.
         /// </summary>
         /// <typeparam name="T">The type of the config entry(It is recommended that you use an icomparible)</typeparam>
@@ -61,7 +90,8 @@ namespace CustomPlantClass.Registry
         /// <param name="minVal">The minimum value of the range</param>
         /// <param name="maxVal">The maximum value of the range</param>
         /// <param name="defaultVal">The default value</param>
-        public static void CreateConfigRegistry<T>(string modName, string settingName, string description, Action<ConfigEntry<T>> callBack, T minVal, T maxVal , T defaultVal = default!) where T : IComparable
+        /// <param name="onInitialize">Action to run when initialized</param>
+        public static void CreateConfigRegistry<T>(string modName, string settingName, string description, Action<ConfigEntry<T>> callBack, T minVal, T maxVal , T defaultVal = default!, Action<ConfigEntry<T>> onInitialize = null) where T : IComparable
         {
             var accList = new AcceptableValueRange<T>(minVal, maxVal);
             Plugin.QueueOrExecute(() => 

@@ -1,8 +1,7 @@
 using CustomPlantClass.Runtime.Core;
 using CustomPlantClass.Runtime.Tasks;
-using CustomPlantClass.CustomizeLib;
 
-
+//If you are salmon and you are looking at this, HI!
 namespace CustomPlantClass
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]

@@ -313,6 +313,14 @@ namespace CustomPlantClass
         public static bool isInited = false;
         [HarmonyPatch(nameof(GameAPP.Awake))]
         [HarmonyPriority(Priority.First)]
+        [HarmonyPrefix]
+        public static void Awake_Prefix(GameAPP __instance)
+        {
+            if(isInited) return;
+            __instance.GetOrAddComponent<GameAPPInitBehaviour>();
+        }
+        [HarmonyPatch(nameof(GameAPP.Awake))]
+        [HarmonyPriority(Priority.First)]
         [HarmonyPostfix]
         public static void Awake_Postfix(GameAPP __instance)
         {
@@ -320,7 +328,22 @@ namespace CustomPlantClass
             ModLoader.OnGameStart();
             GameAPPInitBehaviour.InitGame();
             DataMgr.IsGameStarted = true;
-            __instance.AddComponent<GameAPPInitBehaviour>();
+        }
+        [HarmonyPatch(nameof(GameAPP.LoadResources))]
+        [HarmonyPriority(Priority.First)]
+        [HarmonyPostfix]
+        public static void LoadResources_Postfix(GameAPP __instance)
+        {
+            if(isInited) return;
+            GameAPPInitBehaviour.OnResourcesLoad();
+        }
+        [HarmonyPatch(nameof(GameAPP.Start))]
+        [HarmonyPriority(Priority.First)]
+        [HarmonyPrefix]
+        public static void Start_Prefix(GameAPP __instance)
+        {
+            if(isInited) return;
+            GameAPPInitBehaviour.OnGameStartPre();
         }
         [HarmonyPatch(nameof(GameAPP.Start))]
         [HarmonyPriority(Priority.Last)]

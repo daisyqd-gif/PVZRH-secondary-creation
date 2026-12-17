@@ -1,18 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\CompileProperty.props" />
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
 
-    <!-- Output DLLs into combinemod/Build -->
-    <OutputPath>$(MSBuildThisFileDirectory)..\Build\</OutputPath>
 
-    <!-- IL2CPP mods don't need dependency/runtime files -->
-    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
-    <LangVersion>latest</LangVersion>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
     <DocumentationFile>$(MSBuildThisFileDirectory)..\Build\net6.0\CustomPlantClass.xml</DocumentationFile>
   </PropertyGroup>
@@ -30,7 +21,7 @@
   </ItemGroup>
 
   <!-- Import shared references -->
-  
+
   <ItemGroup>
     <Reference Include="0Harmony" Private="false">
       <HintPath>..\lib\BepInEx\core\0Harmony.dll</HintPath>
@@ -343,7 +334,7 @@
       <HintPath>..\lib\BepInEx\interop\UnityEngine.XRModule.dll</HintPath>
     </Reference>
   </ItemGroup>
-  
+
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
   </ItemGroup>

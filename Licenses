@@ -5,6 +5,12 @@ Let me know if there are any lisence violations. I will fix them as soon as poss
    BepInEx:LGPL-2.1 license
    Microsoft.CodeAnalysis.CSharp:MIT license
 
+   NOTE:
+   
+   some translations are used for the translation parts and the original project is: https://github.com/Teyliu/PVZF-Translation by teyliu and the pvzrh translators.
+
+   The translation part is to be used in non-commercial ways only
+
 ====================================================
 
 Copies of the licenses of dependencies and parents:

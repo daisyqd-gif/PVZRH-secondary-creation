@@ -99,6 +99,7 @@ namespace SuperRandomCollection
                 });
             CustomCore.RegisterCustomCardToColorfulCards(UltimateGoldImitater.PlantID, 14);
             CustomCore.AddUltimatePlant(UltimateGoldImitater.PlantID);
+            CustomCore.TypeMgrExtra.LevelPlants[UltimateGoldImitater.PlantID] = CardLevel.Purple;
             UltimateGoldImitater.buff = GoldImitater.buff;
         }
     }

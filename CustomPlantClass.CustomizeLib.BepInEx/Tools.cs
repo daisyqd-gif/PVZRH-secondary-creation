@@ -566,7 +566,7 @@ namespace CustomPlantClass.CustomizeLib
                 cherryExplode.Explode(CustomDamageMaker.DamageMaker);
             }
 
-            return (cherryExplode, particle.gameObject);
+            return (cherryExplode, particle?.gameObject);
         }
 
         public static bool IsObjExist(this Component component) => !(component == null || component.IsDestroyed() || component.gameObject == null || component.gameObject.IsDestroyed());

@@ -141,6 +141,15 @@ namespace CustomPlantClass.Main
     }
     public static class GameExtensions
     {
+        extension(Bullet entity)
+        {
+            public IDamageMaker IDamageMaker => entity.Cast<IDamageMaker>();
+        }
+        extension(Entity entity)
+        {
+            public IDamageMaker IDamageMaker => entity.Cast<IDamageMaker>();
+            public IDamageable IDamageable => entity.Cast<IDamageable>();
+        }
         public static bool IsActive(this TravelUnlocks self) => Lawnf.TravelUnlock(self);
         public static bool IsActive(this AdvBuff self) => Lawnf.TravelAdvanced(self);
         public static bool IsActive(this UltiBuff self) => Lawnf.TravelUltimate(self);

@@ -19,7 +19,7 @@ public class RogueClass_{{GUID}} : BaseBuff
 
     // Lookup into your managed registry
     public virtual CustomRogueShootingBuff buff
-        => RegistryHelper.Buffs[TheClassID];
+        => CustomRogueShootingManager.Buffs[TheClassID];
 
     public override PlantType ShowType => buff.CustomPlantType;
     public override string Title => buff.CustomTitle;

@@ -2,65 +2,122 @@ using CustomPlantClass.Runtime.Core;
 
 namespace CustomPlantClass.Main
 {
-    /// <summary>Associates a custom plant implementation with its base type and registration data.</summary>
+    /// <summary>
+    /// Sets the class up for registration
+    /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
+    public sealed class Il2CppSubclassAttribute : Attribute { }
+    /// <summary>
+    /// Runs method on game init
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = false)]
+    public sealed class OnGameInitAttribute : Attribute
+    {
+        /// <summary/>
+        public OnGameInitAttribute(GameInitType type)
+        {
+            this.type=type;
+        }
+        /// <summary/>
+        public OnGameInitAttribute()
+        {
+            type=GameInitType.AfterGameAwake;
+        }
+        /// <summary/>
+        public GameInitType type { get; }
+    }
+    /// <summary/>
+    public enum GameInitType
+    {
+        /// <summary/>
+        BeforeGameAwake,
+        /// <summary/>
+        AfterGameAwake,
+        /// <summary/>
+        BeforeGameStart,
+        /// <summary/>
+        AfterGameStart,
+        /// <summary/>
+        OnResourcesLoad,
+    }
+    /// <summary>Associates a custom plant implementation with its base type and registration data.</summary>
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
     public class CustomPlantAttribute : Attribute
     {
         /// <summary>Gets the base plant type used by the custom implementation.</summary>
         public Type BaseType { get; }
-        /// <summary>Gets the data used to register the custom plant.</summary>
-        public BaseCustomPlantData Data { get; }
 
-        /// <summary>Creates metadata for a custom plant implementation.</summary>
+        /// <summary>Creates metadata for a custom plant whose data is declared on a static member.</summary>
         /// <param name="baseType">The plant base type to extend.</param>
-        /// <param name="data">The data used to register the custom plant.</param>
-        public CustomPlantAttribute(Type baseType, BaseCustomPlantData data)
+        public CustomPlantAttribute(Type baseType)
         {
             BaseType = baseType;
-            Data = data;
         }
     }
+
+    /// <summary>Marks a static field or property as registration data for a custom plant, bullet, or zombie.</summary>
+    [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+    public sealed class CustomDataAttribute : Attribute
+    {
+    }
+
     /// <summary>Associates a custom bullet implementation with its base type and registration data.</summary>
-    [AttributeUsage(AttributeTargets.Class)]
-    public class CustomBulletAttribute : Attribute
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+    public sealed class CustomBulletAttribute : Attribute
     {
         /// <summary>Gets the base bullet type used by the custom implementation.</summary>
         public Type BaseType { get; }
-        /// <summary>Gets the data used to register the custom bullet.</summary>
-        public BaseCustomBulletData Data { get; }
 
-        /// <summary>Creates metadata for a custom bullet implementation.</summary>
+        /// <summary>Creates metadata for a custom bullet whose data is declared on a static member.</summary>
         /// <param name="baseType">The bullet base type to extend.</param>
-        /// <param name="data">The data used to register the custom bullet.</param>
-        public CustomBulletAttribute(Type baseType, BaseCustomBulletData data)
+        public CustomBulletAttribute(Type baseType)
         {
             BaseType = baseType;
-            Data = data;
         }
     }
 
     /// <summary>Associates a custom zombie implementation with its base type and registration data.</summary>
-    [AttributeUsage(AttributeTargets.Class)]
-    public class CustomZombieAttribute : Attribute
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+    public sealed class CustomZombieAttribute : Attribute
     {
         /// <summary>Gets the base zombie type used by the custom implementation.</summary>
         public Type BaseType { get; }
-        /// <summary>Gets the data used to register the custom zombie.</summary>
-        public BaseCustomZombieData Data { get; }
 
-        /// <summary>Creates metadata for a custom zombie implementation.</summary>
+        /// <summary>Creates metadata for a custom zombie whose data is declared on a static member.</summary>
         /// <param name="baseType">The zombie base type to extend.</param>
-        /// <param name="data">The data used to register the custom zombie.</param>
-        public CustomZombieAttribute(Type baseType, BaseCustomZombieData data)
+        public CustomZombieAttribute(Type baseType)
         {
             BaseType = baseType;
-            Data = data;
         }
     }
 
     /// <summary>Loads custom plant, bullet, and zombie attributes and resolves mod display names.</summary>
     public static class AttributeMgr
     {
+        private static readonly MethodInfo RegisterCustomPlantMethod = typeof(DataMgr)
+            .GetMethods()
+            .Single(m =>
+                m.Name == "RegisterCustomPlant" &&
+                m.IsGenericMethodDefinition &&
+                m.GetGenericArguments().Length == 2 &&
+                m.GetParameters().Length == 1 &&
+                m.GetParameters()[0].ParameterType == typeof(BaseCustomPlantData));
+        private static readonly MethodInfo RegisterCustomBulletMethod = typeof(DataMgr)
+            .GetMethods()
+            .Single(m =>
+                m.Name == "RegisterCustomBullet" &&
+                m.IsGenericMethodDefinition &&
+                m.GetGenericArguments().Length == 2 &&
+                m.GetParameters().Length == 1 &&
+                m.GetParameters()[0].ParameterType == typeof(BaseCustomBulletData));
+        private static readonly MethodInfo RegisterCustomZombieMethod = typeof(DataMgr)
+            .GetMethods()
+            .Single(m =>
+                m.Name == "RegisterCustomZombie" &&
+                m.IsGenericMethodDefinition &&
+                m.GetGenericArguments().Length == 2 &&
+                m.GetParameters().Length == 1 &&
+                m.GetParameters()[0].ParameterType == typeof(BaseCustomZombieData));
 
         /// <summary>Finds custom implementation attributes in an assembly and registers their data.</summary>
         /// <param name="asm">The assembly to scan for custom implementation attributes.</param>
@@ -68,51 +125,95 @@ namespace CustomPlantClass.Main
         {
             foreach (Type t in asm.GetTypes())
             {
-                // --- Plants ---
-                var plantAttr = t.GetCustomAttribute<CustomPlantAttribute>();
-                if (plantAttr != null)
+                RegisterCustomPlant(t);
+                RegisterCustomBullet(t);
+                RegisterCustomZombie(t);
+            }
+        }
+
+        internal static void RegisterCustomBullet(Type bulletClass)
+        {
+            var bulletAttr = bulletClass.GetCustomAttribute<CustomBulletAttribute>(inherit: false);
+            if (bulletAttr is null) return;
+
+            var data = GetCustomData<BaseCustomBulletData>(bulletClass);
+            RegisterCustomBulletMethod
+                .MakeGenericMethod(bulletAttr.BaseType, bulletClass)
+                .Invoke(null, [data]);
+        }
+
+        internal static void RegisterCustomZombie(Type zombieClass)
+        {
+            var zombieAttr = zombieClass.GetCustomAttribute<CustomZombieAttribute>(inherit: false);
+            if (zombieAttr is null) return;
+
+            var data = GetCustomData<BaseCustomZombieData>(zombieClass);
+            RegisterCustomZombieMethod
+                .MakeGenericMethod(zombieAttr.BaseType, zombieClass)
+                .Invoke(null, [data]);
+        }
+
+        internal static void RegisterCustomPlant(Type plantClass)
+        {
+            var plantAttr = plantClass.GetCustomAttribute<CustomPlantAttribute>(inherit: false);
+            if (plantAttr is null) return;
+
+            var data = GetCustomData<BaseCustomPlantData>(plantClass);
+            RegisterCustomPlantMethod
+                .MakeGenericMethod(plantAttr.BaseType, plantClass)
+                .Invoke(null, [data]);
+        }
+
+        private static TData GetCustomData<TData>(Type customClass) where TData : struct
+        {
+            MemberInfo member = null;
+            int count = 0;
+
+            foreach (var field in customClass.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (field.GetCustomAttribute<CustomDataAttribute>() != null)
                 {
-                    Type tBase = plantAttr.BaseType;
-                    Type tClass = t;
-
-                    var method = typeof(DataMgr)
-                        .GetMethod("RegisterCustomPlant")
-                        .MakeGenericMethod(tBase, tClass);
-
-                    method.Invoke(null, [plantAttr.Data]);
-                    continue;
-                }
-
-                // --- Bullets ---
-                var bulletAttr = t.GetCustomAttribute<CustomBulletAttribute>();
-                if (bulletAttr != null)
-                {
-                    Type tBase = bulletAttr.BaseType;
-                    Type tClass = t;
-
-                    var method = typeof(DataMgr)
-                        .GetMethod("RegisterCustomBullet")
-                        .MakeGenericMethod(tBase, tClass);
-
-                    method.Invoke(null, [bulletAttr.Data]);
-                    continue;
-                }
-
-                // --- Zombies ---
-                var zombieAttr = t.GetCustomAttribute<CustomZombieAttribute>();
-                if (zombieAttr != null)
-                {
-                    Type tBase = zombieAttr.BaseType;
-                    Type tClass = t;
-
-                    var method = typeof(DataMgr)
-                        .GetMethod("RegisterCustomZombie")
-                        .MakeGenericMethod(tBase, tClass);
-
-                    method.Invoke(null, [zombieAttr.Data]);
-                    continue;
+                    member = field;
+                    count++;
                 }
             }
+
+            foreach (var property in customClass.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                if (property.GetCustomAttribute<CustomDataAttribute>() != null)
+                {
+                    member = property;
+                    count++;
+                }
+            }
+
+            if (count != 1)
+            {
+                throw new InvalidOperationException(
+                    $"{customClass.FullName} must declare exactly one static member marked with {nameof(CustomDataAttribute)}.");
+            }
+
+            object value;
+            switch (member)
+            {
+                case FieldInfo field when field.FieldType == typeof(TData):
+                    value = field.GetValue(null);
+                    break;
+                case PropertyInfo property
+                    when property.PropertyType == typeof(TData) &&
+                         property.GetIndexParameters().Length == 0 &&
+                         property.GetGetMethod(true)?.IsStatic == true:
+                    value = property.GetValue(null);
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        $"{nameof(CustomDataAttribute)} must mark a static field or readable static property of type {typeof(TData).Name} on {customClass.FullName}.");
+            }
+
+            return value is TData data
+                ? data
+                : throw new InvalidOperationException(
+                    $"The {nameof(CustomDataAttribute)} member on {customClass.FullName} returned no registration data.");
         }
 
         /// <summary>Resolves a mod's display name from its metadata or assembly information.</summary>

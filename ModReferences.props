@@ -1,8 +1,5 @@
 <Project>
   <PropertyGroup>
-    <MSBuildWarningsAsMessages>
-      $(MSBuildWarningsAsMessages);MSB3274;MSB3275;MSB3268;MSB3277
-    </MSBuildWarningsAsMessages>
   </PropertyGroup>
 
   <ItemGroup>

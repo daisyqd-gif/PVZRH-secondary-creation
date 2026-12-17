@@ -1,21 +1,21 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+<Project>
   <PropertyGroup>
+    <MSBuildWarningsAsMessages>
+      $(MSBuildWarningsAsMessages);MSB3274;MSB3275;MSB3268;MSB3277;NETSDK1057
+    </MSBuildWarningsAsMessages>
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
 
     <!-- Output DLLs into combinemod/Build -->
-    <OutputPath>$(MSBuildThisFileDirectory)..\Build\</OutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)Build\</OutputPath>
 
     <!-- IL2CPP mods don't need dependency/runtime files -->
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
     <LangVersion>latest</LangVersion>
+    <DebugType>embedded</DebugType>
+    <EmbedAllFiles>true</EmbedAllFiles>
   </PropertyGroup>
-
-  <!-- Import shared references -->
-  <Import Project="$(MSBuildThisFileDirectory)..\ModReferences.props" />
-
 </Project>

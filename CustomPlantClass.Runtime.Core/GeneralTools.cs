@@ -191,6 +191,16 @@ namespace CustomPlantClass.Runtime.Core
                 ClassInjector.RegisterTypeInIl2Cpp(type);
         }
 
+        /// <summary>
+        /// Ensures the specified custom component type
+        /// is registered with the IL2CPP class injector.
+        /// </summary>
+        public static void EnsureTypeRegistered(Type tclass)
+        {
+            if (!ClassInjector.IsTypeRegisteredInIl2Cpp(tclass))
+                ClassInjector.RegisterTypeInIl2Cpp(tclass);
+        }
+
         /// <summary>Determines whether a type derives from or implements the specified base type.</summary>
         /// <param name="type">The type to inspect.</param>
         /// <param name="baseType">The base type or interface to match.</param>

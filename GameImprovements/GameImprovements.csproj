@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\CompileProperty.props" />
+  <Import Project="$(MSBuildThisFileDirectory)..\ModReferences.props" />
+
+  <ItemGroup>
+    <EmbeddedResource Include="GreenCard.png"/>
+    <EmbeddedResource Include="ZombieCard.png"/>
+    <EmbeddedResource Include="UltiZombie.png"/>
+    <EmbeddedResource Include="BossZombie.png"/>
+    <EmbeddedResource Include="UltiBoss.png"/>
+    <EmbeddedResource Include="Selected.png"/>
+    <EmbeddedResource Include="PurpleCard.png"/>
+  </ItemGroup>
+
+
+</Project>

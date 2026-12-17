@@ -23,6 +23,8 @@ namespace SuperRandomCollection
                 ab.GetAsset<GameObject>("ZombieimitaterPreview"),new(), [], 0f, 0f, 0, 300, 30f, -500);
             DataMgr.RegisterCustomPlant<Imitater, ZombieImitater>(ZombieImitater.PlantIDRed, ab.GetAsset<GameObject>("ZombieimitaterPrefabRed"),
                 ab.GetAsset<GameObject>("ZombieimitaterPreviewRed"),new(), [], 0f, 0f, 0, 300, 30f, -500);
+            CustomCore.TypeMgrExtra.LevelPlants[ZombieImitater.PlantID] = CardLevel.Blue;
+            CustomCore.TypeMgrExtra.LevelPlants[ZombieImitater.PlantIDRed] = CardLevel.Blue;
             CustomCore.AddPlantAlmanacStrings(ZombieImitater.PlantID, $"僵尸模仿者",
                 "面目僵冷，祸源已凝。\n\n" +
                 "<color=#3D1400>贴图作者：@林秋-AutumnLin</color>\n" +
@@ -230,7 +232,7 @@ namespace SuperRandomCollection
                 theSeedType = ZombieImitater.PlantIDRed;
         }
     }
-
+    /*
     [HarmonyPatch(typeof(DroppedCard), nameof(DroppedCard.Update))]
     public static class DroppedCardPatch
     {
@@ -268,4 +270,5 @@ namespace SuperRandomCollection
             }
         }
     }
+    */
 }

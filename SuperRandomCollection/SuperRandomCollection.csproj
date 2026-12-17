@@ -1,19 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
-
-    <!-- Output DLLs into combinemod/Build -->
-    <OutputPath>$(MSBuildThisFileDirectory)..\Build\</OutputPath>
-
-    <!-- IL2CPP mods don't need dependency/runtime files -->
-    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
-    <LangVersion>latest</LangVersion>
-  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)..\CompileProperty.props" />
+  <Import Project="$(MSBuildThisFileDirectory)..\ModReferences.props" />
 
   <ItemGroup>
     <EmbeddedResource Include="PresentImitater.BepInEx.presentimitater" />
@@ -23,7 +10,5 @@
     <EmbeddedResource Include="zombieimitater" />
   </ItemGroup>
 
-  <!-- Import shared references -->
-  <Import Project="$(MSBuildThisFileDirectory)..\ModReferences.props" />
 
 </Project>

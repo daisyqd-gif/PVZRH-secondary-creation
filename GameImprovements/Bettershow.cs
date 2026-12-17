@@ -1,52 +1,12 @@
-using BepInEx;
-using BepInEx.Unity.IL2CPP;
-using HarmonyLib;
-using Il2CppInterop.Runtime.Injection;
 using System;
-using System.Reflection;
-using UnityEngine;
-using TMPro;
-using System.Collections;
-using System.Collections.Generic;
-using CustomPlantClass.Runtime.Core;
-using Unity.VisualScripting;
-using System.Linq;
-using CustomPlantClass.Registry;
-using BepInEx.Configuration;
 using AlmanacData;
-namespace HealthTextMod
+using CustomPlantClass.CustomizeLib;
+using HarmonyLib;
+using TMPro;
+using UnityEngine;
+
+namespace GameImprovements
 {
-    [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
-    public class Plugin : RegisteredPlugin
-    {
-        public static Language lang = Language.简体中文;
-        public static ConfigEntry<Language> langEntry;
-        public override void RegisterData()
-        {
-            RegistryManager.CreateConfigRegistry("BetterShow", "显示语言 / Display language", "", Cfg =>
-            {
-                langEntry = Cfg;
-                lang = Cfg.Value;
-            }, Language.简体中文);
-        }
-        public override void OnLoad()
-        {
-            Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
-        }
-        public static Color GetColorFromHex(string hex)
-        {
-            if (ColorUtility.TryParseHtmlString(hex, out Color color))
-            {
-                return color;
-            }
-            return Color.magenta;
-        }
-    }
-    public enum Language
-    {
-        简体中文,
-        English
-    }
     [HarmonyPatch(typeof(Zombie))]
     public static class Zombie_Patch
     {
@@ -70,10 +30,6 @@ namespace HealthTextMod
                     else if (zombie.theHealth <= zombie.theMaxHealth)
                     {
                         color = Plugin.GetColorFromHex("#00ff00");
-                    }
-                    else if (zombie.theHealth <= zombie.theMaxHealth * 4)
-                    {
-                        color = Plugin.GetColorFromHex("#00ffff");
                     }
                     else
                     {
@@ -110,6 +66,13 @@ namespace HealthTextMod
                         color = Plugin.GetColorFromHex("#ff00ff");
                     }
                 }
+                if(!Plugin.enable) return;
+                /*
+                if(zombie?.col != null)
+                {
+                    if(!zombie.col.OverlapPoint(Camera.main.ScreenToWorldPoint(Input.mousePosition))) return;
+                }
+                */
                 if (zombie.healthText is not null and TextMeshPro text)
                 {
                     /*
@@ -128,7 +91,7 @@ namespace HealthTextMod
                     if (zombie.theFirstArmor != null && zombie.theFirstArmorHealth > 0)
                     {
                         text.text += Plugin.lang == Language.简体中文 ? "\n一类防具：" : "\nFirst armor: ";
-                        switch (zombie.theFirstArmorType)
+                        switch (zombie?.theFirstArmorType)
                         {
                             case Zombie.FirstArmorType.Balloon: text.text += Plugin.lang == Language.简体中文 ? "气球" : "Balloon"; break;
                             case Zombie.FirstArmorType.Bucket: text.text += Plugin.lang == Language.简体中文 ? "铁桶（强磁性）" : "Bucket (magnetic)"; break;
@@ -147,7 +110,7 @@ namespace HealthTextMod
                     if (zombie.theSecondArmor != null && zombie.theSecondArmorHealth > 0)
                     {
                         text.text += Plugin.lang == Language.简体中文 ? "\n二类防具：" : "\nSecond armor: ";
-                        switch (zombie.theSecondArmorType)
+                        switch (zombie?.theSecondArmorType)
                         {
                             case Zombie.SecondArmorType.Door: text.text += Plugin.lang == Language.简体中文 ? "铁门" : "Screen door"; break;
                             case Zombie.SecondArmorType.Ladder: text.text += Plugin.lang == Language.简体中文 ? "扶梯" : "Ladder"; break;
@@ -168,11 +131,17 @@ namespace HealthTextMod
         public Zombie zombie => GetComponent<Zombie>();
         public float max = 0f;
         public float cd = 5f;
+        public void Start()
+        {
+            cd = max;
+        }
         public void FixedUpdate()
         {
+            if(!Plugin.enable) return;
             cd -= Time.deltaTime;
             if (cd <= 0f)
             {
+                cd = max;
                 max = 0f;
             }
             if (zombie != null)
@@ -186,52 +155,64 @@ namespace HealthTextMod
     {
         public Plant plant => GetComponent<Plant>();
         public TextMeshProUGUI txt = new();
-        public string text = "";
         public void Start()
         {
             if (plant != null && plant.healthSlider != null)
             {
-                var f = () => text;
-                txt = plant.healthSlider.RegisterText(Plugin.GetColorFromHex("#aa00ff"), f, new());
+                var f = GetText;
+                txt = plant.healthSlider.RegisterText(Plugin.GetColorFromHex("#00ffbb"), f, new(new Vector2(100,50)));
             }
         }
         public void FixedUpdate()
         {
-            text = "";
-            if (plant != null)
+            if (Plugin.enable && plant != null && plant?.cols?[0] != null && plant.cols[0].OverlapPoint(Camera.main.ScreenToWorldPoint(Input.mousePosition)))
             {
-                text+=$"{AlmanacDataLoader.GetPlantData(plant.thePlantType).name}\n";
-                if (plant.thePlantAttackCountDown >= 0 || plant.thePlantAttackInterval >= 0)
-                {
-                    text += $"{(Plugin.lang == Language.简体中文 ? "攻击冷却：" : "Attack countdown: ")}{plant.thePlantAttackCountDown:F2}/{plant.thePlantAttackInterval:F2}\n";
-                }
-                else if (plant.thePlantProduceCountDown >= 0 || plant.thePlantProduceInterval >= 0)
-                {
-                    text += $"{(Plugin.lang == Language.简体中文 ? "生产冷却：" : "Production countdown: ")}{plant.thePlantProduceCountDown:F2}/{plant.thePlantProduceInterval:F2}\n";
-                }
-                else
-                {
-                    text += $"\n";
-                }
-                text += $"{plant.attributeCountdown:F2}/{plant.AttributeCountdownMaximum:F1}";
-                if (plant.TryGetComponent<SuperSnowGatling>(out var superSnowGatling) && superSnowGatling.timer > 0f)
-                {
-                    text += $"{(Plugin.lang == Language.简体中文 ? "大招：" : "Super skill: ")}{superSnowGatling.timer:F2}/5\n";
-                }
-                else if (plant.TryGetComponent<SniperPea>(out var sniperPea))
-                {
-                    text += $"{(Plugin.lang == Language.简体中文 ? "爆头：" : "Headshot: ")}{sniperPea.attackCount:F2}/{(Lawnf.TravelUltimate((UltiBuff)51) ? 3 : 6)}\n";
-                }
-                if (plant.shootingLevel > 0)
-                {
-                    text += $"{(Plugin.lang == Language.简体中文 ? "诸神等级：" : "Shooting level: ")}{plant.shootingLevel}\n";
-                }
-                if (plant.shootingCurse > 0)
-                {
-                    text += $"{(Plugin.lang == Language.简体中文 ? "诅咒任务：" : "Shooting curse: ")}{plant.shootingCurse}\n";
-                }
                 plant.UpdateText();
             }
+            else if(txt.text != "")
+            {
+                txt.text = "";
+                plant.UpdateText();
+            }
+        }
+        public string GetText()
+        {
+            if (!Plugin.enable || plant?.cols?[0] == null || !plant.cols[0].OverlapPoint(Camera.main.ScreenToWorldPoint(Input.mousePosition))) return "";
+            var text=$"{AlmanacDataLoader.GetPlantData(plant.thePlantType).name}\n";
+            if (plant.thePlantAttackCountDown >= 0 || plant.thePlantAttackInterval >= 0)
+            {
+                text += $"{(Plugin.lang == Language.简体中文 ? "攻击冷却：" : "Attack countdown: ")}{plant.thePlantAttackCountDown:F2}/{plant.thePlantAttackInterval:F2}\n";
+            }
+            else if (plant.thePlantProduceCountDown >= 0 || plant.thePlantProduceInterval >= 0)
+            {
+                text += $"{(Plugin.lang == Language.简体中文 ? "生产冷却：" : "Production countdown: ")}{plant.thePlantProduceCountDown:F2}/{plant.thePlantProduceInterval:F2}\n";
+            }
+            else
+            {
+                text += $"\n";
+            }
+            text += $"{plant.attributeCountdown:F2}/{plant.AttributeCountdownMaximum:F1}";
+            if (plant.TryGetComponent<SuperSnowGatling>(out var superSnowGatling) && superSnowGatling.timer > 0f)
+            {
+                text += $"{(Plugin.lang == Language.简体中文 ? "大招：" : "Super skill: ")}{superSnowGatling.timer:F2}/5\n";
+                if (plant.attributeFloat > 0)
+                {
+                    text += $"{(Plugin.lang == Language.简体中文 ? "诸神等级：" : "Shooting level: ")}{plant.attributeFloat:F0}\n";
+                }
+            }
+            else if (plant.TryGetComponent<SniperPea>(out var sniperPea))
+            {
+                text += $"{(Plugin.lang == Language.简体中文 ? "爆头：" : "Headshot: ")}{sniperPea.attackCount:F2}/{(Lawnf.TravelUltimate((UltiBuff)51) ? 3 : 6)}\n";
+            }
+            if (plant.shootingLevel > 0)
+            {
+                text += $"{(Plugin.lang == Language.简体中文 ? "诸神等级：" : "Shooting level: ")}{plant.shootingLevel}\n";
+            }
+            if (plant.shootingCurse > 0)
+            {
+                text += $"{(Plugin.lang == Language.简体中文 ? "诅咒任务：" : "Shooting curse: ")}{plant.shootingCurse}\n";
+            }
+            return text;
         }
     }
     [HarmonyPatch(typeof(Plant))]
@@ -265,10 +246,6 @@ namespace HealthTextMod
                 {
                     color = Plugin.GetColorFromHex("#00ff00");
                 }
-                else if (plant.thePlantHealth <= plant.thePlantMaxHealth * 4)
-                {
-                    color = Plugin.GetColorFromHex("#00ffff");
-                }
                 else
                 {
                     color = Plugin.GetColorFromHex("#0099ff");
@@ -276,14 +253,12 @@ namespace HealthTextMod
                 if (plant.healthSlider is not null and HealthSlider slider)
                 {
                     slider.FillColor = color;
+                    if(slider.healthText is not null)
+                    {
+                        slider.healthText.color = color;
+                    }
                 }
             }
         }
-    }
-    public class MyPluginInfo
-    {
-        public const string PluginGuid = "HealthTextMod.Bepinex";
-        public const string PluginName = "HealthTextMod";
-        public const string PluginVersion = CustomPlantClass.MyPluginInfo.TargetVersion;
     }
 }

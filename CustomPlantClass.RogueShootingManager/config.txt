@@ -18,7 +18,7 @@ public class RogueClass_{{GUID}} : BaseConfig
     }
 
     public CustomRogueShootingConfig config
-        => RegistryHelper.Specs[TheClassID];
+        => CustomRogueShootingManager.Specs[TheClassID];
 
 #pragma warning disable CS0114
     public PlantType PlantType => config.CustomPlantType;

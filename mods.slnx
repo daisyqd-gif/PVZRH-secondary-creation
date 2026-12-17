@@ -32,6 +32,9 @@
   <Folder Name="/CustomPlantClass.Expansions/">
     <Project Path="CustomPlantClass.Expansions/CustomPlantClass.Expansions.csproj" />
   </Folder>
+  <Folder Name="/CustomPlantClass.Localization/">
+    <Project Path="CustomPlantClass.Localization/CustomPlantClass.Localization.csproj" />
+  </Folder>
   <Folder Name="/CustomPlantClass.Networking/">
     <Project Path="CustomPlantClass.Networking/CustomPlantClass.Networking.csproj" />
   </Folder>
@@ -138,8 +141,11 @@
   <Folder Name="/FireSniperPuff/">
     <Project Path="FireSniperPuff/FireSniperPuff.csproj" />
   </Folder>
-  <Folder Name="/HealthTextMod/">
-    <Project Path="HealthTextMod/HealthTextMod.csproj" />
+  <Folder Name="/GameImprovements/">
+    <Project Path="GameImprovements/GameImprovements.csproj" />
+  </Folder>
+  <Folder Name="/IceDoomSniper/">
+    <Project Path="IceDoomSniper/IceDoomSniper.csproj" />
   </Folder>
   <!--<Project Path="FreezeGatlingPea/FreezeGatlingPea.csproj" />-->
   <Folder Name="/JacksonBossMusic/">

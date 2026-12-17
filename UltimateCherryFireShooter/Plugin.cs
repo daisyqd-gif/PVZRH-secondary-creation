@@ -156,43 +156,28 @@ namespace UltimateCherryFireShooter_Remade
                     int damage = b.Damage;
                     var plantType = f.thePlantType;
                     var board = Board.Instance;
-                    for (int row = 0; row < board.rowNum; row++)
-                    {
-                        board.boardAction.CreateFireLine(row, 10 * damage, false, false, true, null, plantType);
-                        Bullet bullet = CreateBullet.Instance.SetBullet(x, y + 0.7f, row, Bullet_FireCherryIce, BulletMoveWay.MoveRight_threePeater);
-                        bullet.Damage = damage;
-                        bullet.fromType = plantType;
-                    }
+                    board.boardAction.CreateFireLine(f.Row, 10 * damage, false, false, true, null, plantType);
+                    Bullet bullet = CreateBullet.Instance.SetBullet(x, y, f.Row, Bullet_FireCherryIce, b.MoveWay);
+                    bullet.Damage = damage;
+                    bullet.fromType = plantType;
+                    bullet.transform.rotation = b.transform.rotation;
                     board.boardAction.CreateFreeze(new(x,y),sprit:false);
                 };
-            Action<Plant, Bullet,bool> a_final = async (f,b,n) => 
+            Action<Plant, Bullet,bool> a_final = (f,b,n) => 
                 {
-                    try
-                    {
-                        if(!n) return;
-                        float x = b.transform.position.x;
-                        float y = b.transform.position.y;
-                        int damage = b.Damage;
-                        var plantType = f.thePlantType;
-                        var board = Board.Instance;
-                        for(int i = 0; i < 6; i++)
-                        {
-                            for (int row = 0; row < board.rowNum; row++)
-                            {
-                                if(board==null) return;
-                                board.boardAction.CreateFireLine(row, 10 * damage, false, false, false, null, plantType);
-                                Bullet bullet = CreateBullet.Instance.SetBullet(x, y + 0.7f, row, Bullet_FireCherryFinalIce, BulletMoveWay.MoveRight_threePeater);
-                                bullet.Damage = damage;
-                                bullet.fromType = plantType;
-                            }
-                            board.boardAction.CreateFreeze(new(x,y),sprit:false);
-                            await DelayTask.Delay(0.167f);
-                        }
-                    }
-                    catch(Exception e)
-                    {
-                        ModLogger.LogError(e);
-                    }
+                    if(!n) return;
+                    float x = b.transform.position.x;
+                    float y = b.transform.position.y;
+                    int damage = b.Damage;
+                    var plantType = f.thePlantType;
+                    var board = Board.Instance;
+                    if(board==null) return;
+                    board.boardAction.CreateFireLine(f.Row, 10 * damage, false, false, false, null, plantType);
+                    Bullet bullet = CreateBullet.Instance.SetBullet(x, y, f.Row, Bullet_FireCherryFinalIce, b.MoveWay);
+                    bullet.Damage = damage;
+                    bullet.fromType = plantType;
+                    bullet.transform.rotation = b.transform.rotation;
+                    board.boardAction.CreateFreeze(new(x,y),sprit:false);
                 };
             ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherry, 20, a));
             ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherryFire, 30, a));

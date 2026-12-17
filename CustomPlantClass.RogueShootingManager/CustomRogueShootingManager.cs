@@ -21,37 +21,7 @@ namespace CustomPlantClass.RogueShootingManager
         /// <summary>Maps plant types to their registered custom Rogue Shooting buffs.</summary>
         public static Dictionary<PlantType,HashSet<CustomRogueShootingBuff>> RogueBuffs = new();
 
-        internal static Dictionary<PlantType, ShootingAlmanacPlant> plants = new();
-	    internal static Dictionary<PlantType, List<PlantType>> routes = new();
 	    internal static Dictionary<PlantType, string> plantRoles = new();
-	    internal static Dictionary<PlantType, string> portraitPaths = new();
-	    internal static Dictionary<PlantType, Sprite> portraitSprites = new();
-	    internal static Dictionary<PlantType, GameObject> portraitPreviews = new();
-	    internal static Dictionary<ShootingAlmanacCategory, List<ShootingAlmanacEntry>> categories = new()
-        {
-            [ShootingAlmanacCategory.Plants] = new(), 
-            [ShootingAlmanacCategory.Other] = new(), 
-            [ShootingAlmanacCategory.SuperUpgrade] = new(), 
-            [ShootingAlmanacCategory.Trials] = new(), 
-            [ShootingAlmanacCategory.Expert] = new(), 
-            [ShootingAlmanacCategory.Tactics] = new()
-        };
-        /*
-        static bool IsConfuserEx(string file)
-        {
-            try
-            {
-                var asmDef = AssemblyDefinition.ReadAssembly(file);
-                return asmDef.CustomAttributes.Any(attr =>
-                    attr.AttributeType.Name == "ConfusedBy" ||
-                    attr.AttributeType.Name == "ConfusedByAttribute");
-            }
-            catch
-            {
-                return true; // Not a valid .NET assembly or unreadable
-            }
-        }
-        */
         
         /// <summary>Generates and registers an IL2CPP config type for a custom plant.</summary>
         /// <param name="spec">The config data used by the generated type.</param>
@@ -67,51 +37,6 @@ namespace CustomPlantClass.RogueShootingManager
             string source = template
                 .Replace("{{GUID}}", className);
             
-            /*
-
-            var syntaxTree = CSharpSyntaxTree.ParseText(source);
-            var refs = new List<MetadataReference>
-            {
-                // Load your own assembly
-                MetadataReference.CreateFromFile(Assembly.GetExecutingAssembly().Location)
-            };
-
-            // Load all managed assemblies under GameRoot
-            foreach (var dll in Directory.EnumerateFiles(Paths.GameRootPath, "*.dll", SearchOption.AllDirectories))
-            {
-                if (!IsManagedAssembly(dll) || IsConfuserEx(dll))
-                    continue;
-
-                try
-                {
-                    refs.Add(MetadataReference.CreateFromFile(dll));
-                }
-                catch
-                {
-                    // skip anything Roslyn still doesn't like
-                }
-            }
-
-            var compilation = CSharpCompilation.Create(
-                $"DynamicConfig_{Guid.NewGuid()}",
-                new[] { syntaxTree },
-                refs,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-            );
-
-            using var ms = new MemoryStream();
-            var result = compilation.Emit(ms);
-            if (!result.Success)
-            {
-                foreach (var diag in result.Diagnostics)
-                    Debug.LogError(diag.ToString());
-
-                throw new Exception("Buff subclass compilation failed.");
-            }
-
-            ms.Seek(0, SeekOrigin.Begin);
-            var asm = Assembly.Load(ms.ToArray());
-            */
             var asm = Compiler.RunCSharpScript(source);
 
             Type t = asm.GetType("RogueClass_"+className);
@@ -130,76 +55,21 @@ namespace CustomPlantClass.RogueShootingManager
         /// <returns>An instance of the generated buff.</returns>
         public static BaseBuff MakeBuffType(CustomRogueShootingBuff buff)
         {
-            // 1. Generate stable GUID
             string guid = Guid.NewGuid().ToString("N");
 
-            // 2. Register buff spec in managed registry
             Buffs[guid] = buff;
 
-            // 3. Load template
             string template = LoadEmbeddedText("buff.txt");
 
-            // 4. Replace placeholders
             string source = template.Replace("{{GUID}}", guid);
             
-            /*
-
-            // 5. Parse syntax tree
-            var syntaxTree = CSharpSyntaxTree.ParseText(source);
-
-            var refs = new List<MetadataReference>();
-
-            // Load your own assembly
-            refs.Add(MetadataReference.CreateFromFile(Assembly.GetExecutingAssembly().Location));
-
-            // Load all managed assemblies under GameRoot
-            foreach (var dll in Directory.EnumerateFiles(Paths.GameRootPath, "*.dll", SearchOption.AllDirectories))
-            {
-                if (!IsManagedAssembly(dll) || IsConfuserEx(dll))
-                    continue;
-
-                try
-                {
-                    refs.Add(MetadataReference.CreateFromFile(dll));
-                }
-                catch
-                {
-                    // skip anything Roslyn still doesn't like
-                }
-            }
-
-
-            // 7. Compile dynamic assembly
-            var compilation = CSharpCompilation.Create(
-                $"DynamicBuff_{Guid.NewGuid()}",
-                new[] { syntaxTree },
-                refs,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
-            );
-
-            using var ms = new MemoryStream();
-            var result = compilation.Emit(ms);
-            if (!result.Success)
-            {
-                foreach (var diag in result.Diagnostics)
-                    Debug.LogError(diag.ToString());
-
-                throw new Exception("Buff subclass compilation failed.");
-            }
-
-            ms.Seek(0, SeekOrigin.Begin);
-
-            // 8. Load assembly
-            var asm = Assembly.Load(ms.ToArray());
-            */
             var asm = Compiler.RunCSharpScript(source);
-            // 9. Resolve type name
+
             string typeName = "RogueClass_" + guid;
             Type t = asm.GetType(typeName);
             if (t == null)
                 throw new Exception($"Generated buff type '{typeName}' not found.");
 
-            // 10. Register IL2CPP type
             ClassInjector.RegisterTypeInIl2Cpp(t);
 
             // 11. Instantiate IL2CPP buff

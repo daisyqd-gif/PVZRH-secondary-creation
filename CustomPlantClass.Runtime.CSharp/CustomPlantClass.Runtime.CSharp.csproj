@@ -1,18 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\CompileProperty.props" />
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
 
-    <!-- Output DLLs into combinemod/Build -->
-    <OutputPath>$(MSBuildThisFileDirectory)..\Build\</OutputPath>
 
-    <!-- IL2CPP mods don't need dependency/runtime files -->
-    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
-    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
-    <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,6 +30,21 @@
     </Reference>
     <Reference Include="Mono.Cecil" Private="false">
       <HintPath>..\lib\BepInEx\core\Mono.Cecil.dll</HintPath>
+    </Reference>
+    <Reference Include="0Harmony" Private="false">
+      <HintPath>..\lib\BepInEx\core\0Harmony.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver" Private="false">
+      <HintPath>..\lib\BepInEx\core\AsmResolver.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.DotNet" Private="false">
+      <HintPath>..\lib\BepInEx\core\AsmResolver.DotNet.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.PE" Private="false">
+      <HintPath>..\lib\BepInEx\core\AsmResolver.PE.dll</HintPath>
+    </Reference>
+    <Reference Include="AsmResolver.PE.File" Private="false">
+      <HintPath>..\lib\BepInEx\core\AsmResolver.PE.File.dll</HintPath>
     </Reference>
   </ItemGroup>
 

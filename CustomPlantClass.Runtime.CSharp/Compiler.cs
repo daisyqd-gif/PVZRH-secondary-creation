@@ -5,6 +5,8 @@ namespace CustomPlantClass.Runtime.CSharp
     public static class Compiler
     {
         private static uint token = 0;
+        private static readonly object CompilationLock = new();
+        private static CSharpCompilation CompilationTemplate = null;
         public static List<MetadataReference> References { get; private set; } = null;
         public static List<ICompilableScript> CompilableScripts = new();
         #nullable enable
@@ -15,75 +17,179 @@ namespace CustomPlantClass.Runtime.CSharp
             ["BepInEx", "interop"],
             ["BepInEx", "plugins"],
         ];
-        static bool IsConfuserEx(string file)
+        static bool HasInvalidPublicKey(AssemblyNameDefinition assemblyName)
+        {
+            var publicKey = assemblyName.PublicKey;
+            if (publicKey is null || publicKey.Length == 0) return false;
+            if (!assemblyName.HasPublicKey || publicKey.Length < 32) return true;
+
+            const uint RsaSignAlgorithm = 0x00002400;
+            const uint Rsa1Magic = 0x31415352;
+            var cspKeyLength = BitConverter.ToUInt32(publicKey, 8);
+            var bitLength = BitConverter.ToUInt32(publicKey, 24);
+            var publicExponent = BitConverter.ToUInt32(publicKey, 28);
+
+            return BitConverter.ToUInt32(publicKey, 0) != RsaSignAlgorithm ||
+                   cspKeyLength != (uint)(publicKey.Length - 12) ||
+                   publicKey[12] != 0x06 ||
+                   publicKey[13] != 0x02 ||
+                   publicKey[14] != 0 ||
+                   publicKey[15] != 0 ||
+                   BitConverter.ToUInt32(publicKey, 16) != RsaSignAlgorithm ||
+                   BitConverter.ToUInt32(publicKey, 20) != Rsa1Magic ||
+                   bitLength == 0 ||
+                   bitLength % 8 != 0 ||
+                   bitLength / 8 != (uint)(publicKey.Length - 32) ||
+                   publicExponent < 3 ||
+                   publicExponent % 2 == 0;
+        }
+
+        static bool ShouldSkipAssemblyReference(string file)
         {
             try
             {
-                var asmDef = AssemblyDefinition.ReadAssembly(file);
-                return asmDef.CustomAttributes.Any(attr =>
-                    attr.AttributeType.Name == "ConfusedBy" ||
-                    attr.AttributeType.Name == "ConfusedByAttribute");
+                using var asmDef = AssemblyDefinition.ReadAssembly(file);
+                var attributes = asmDef.CustomAttributes;
+                if (attributes.Any(attr =>
+                        attr.AttributeType.Name == "ConfusedBy" ||
+                        attr.AttributeType.Name == "ConfusedByAttribute"))
+                {
+                    return true;
+                }
+
+                var name = asmDef.Name.Name;
+                if (name == "mscorlib" ||
+                    name == "System" ||
+                    name == "netstandard" ||
+                    name.StartsWith("System.", StringComparison.Ordinal))
+                {
+                    return false;
+                }
+
+                return HasInvalidPublicKey(asmDef.Name);
             }
-            catch
+            catch (BadImageFormatException)
             {
-                return false; // Not a valid .NET assembly or unreadable
+                return true;
             }
         }
+
+        private static bool RemoveInvalidMetadataReference(IEnumerable<Diagnostic> diagnostics)
+        {
+            foreach (var diagnostic in diagnostics)
+            {
+                if (diagnostic.Id != "CS0009") continue;
+
+                var message = diagnostic.GetMessage();
+                lock (CompilationLock)
+                {
+                    var invalidReference = References.FirstOrDefault(reference =>
+                        !string.IsNullOrEmpty(reference.Display) &&
+                        message.Contains(reference.Display, StringComparison.OrdinalIgnoreCase));
+
+                    if (invalidReference is null)
+                    {
+                        if (CompilationTemplate is null) return true;
+                        continue;
+                    }
+
+                    References.Remove(invalidReference);
+                    CompilationTemplate = null;
+                    Plugin.Instance.Logger.LogWarning($"Removing invalid metadata reference: {invalidReference.Display}");
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public static Assembly? RunCSharpScript(string content)
         {
             Plugin.Instance.Logger.LogInfo("Compiling script...");
             Console.Write("[");
             var syntaxTree = CSharpSyntaxTree.ParseText(content);
             Console.Write("*");
-            if(References == null)
+
+            lock (CompilationLock)
             {
-                References = new List<MetadataReference>
+                if (References == null)
                 {
-                    MetadataReference.CreateFromFile(typeof(Console).Assembly.Location)
-                };
-                foreach (var arr in DllPaths)
-                {
-                    var path = Path.Combine([Environment.CurrentDirectory, .. arr]);
-                    foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+                    References = new List<MetadataReference>
                     {
-                        if (!file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) continue;
-                        try
+                        MetadataReference.CreateFromFile(typeof(Console).Assembly.Location)
+                    };
+                    foreach (var arr in DllPaths)
+                    {
+                        var path = Path.Combine([Environment.CurrentDirectory, .. arr]);
+                        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
                         {
-                            AssemblyName.GetAssemblyName(file);
-                            IsConfuserEx(file);
+                            if (!file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)) continue;
+                            try
+                            {
+                                AssemblyName.GetAssemblyName(file);
+                                if (ShouldSkipAssemblyReference(file))
+                                {
+                                    Plugin.Instance.Logger.LogWarning($"Skipping obfuscated or invalid assembly reference: {file}");
+                                    continue;
+                                }
+                            }
+                            catch (BadImageFormatException) { continue; }
+                            catch (FileNotFoundException) { continue; }
+                            catch (FileLoadException) { continue; }
+                            References.Add(MetadataReference.CreateFromFile(file));
                         }
-                        catch (BadImageFormatException) { continue; }
-                        catch (FileNotFoundException) { continue; }
-                        catch (FileLoadException) { continue; }
-                        References.Add(MetadataReference.CreateFromFile(file));
                     }
+                    Console.Write("*");
                 }
-                Console.Write("*");
             }
 
-            var compilation = CSharpCompilation.Create(
-                $"CustomizeLibDynamicScript{Interlocked.Increment(ref token)}",
-                [syntaxTree],
-                References,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release)
-            );
-            Console.Write("*");
+            IEnumerable<Diagnostic> diagnostics;
+            bool compilationSucceeded;
+            byte[] assemblyBytes = Array.Empty<byte>();
+            while (true)
+            {
+                CSharpCompilation compilation;
+                lock (CompilationLock)
+                {
+                    if (CompilationTemplate == null)
+                    {
+                        CompilationTemplate = CSharpCompilation.Create(
+                            "CustomPlantClassDynamicScriptTemplate",
+                            Array.Empty<SyntaxTree>(),
+                            References,
+                            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release)
+                        );
+                    }
 
-            using var ms = new MemoryStream();
-            var result = compilation.Emit(ms);
+                    compilation = CompilationTemplate
+                        .WithAssemblyName($"CustomPlantClassDynamicScript{Interlocked.Increment(ref token)}")
+                        .AddSyntaxTrees(syntaxTree);
+                }
+
+                using var ms = new MemoryStream();
+                var result = compilation.Emit(ms);
+                if (RemoveInvalidMetadataReference(result.Diagnostics)) continue;
+
+                diagnostics = result.Diagnostics;
+                compilationSucceeded = result.Success;
+                if (compilationSucceeded) assemblyBytes = ms.ToArray();
+                break;
+            }
+
+            Console.Write("*");
             Console.Write("*");
             Console.Write("]");
 
             Plugin.Instance.Logger.LogWarning("Compile warnings:");
-            foreach (var diagnostic in result.Diagnostics
+            foreach (var diagnostic in diagnostics
                             .Where(d => d.Severity == DiagnosticSeverity.Warning))
             {
                 Plugin.Instance.Logger.LogWarning($"  {diagnostic.Id}: {diagnostic.GetMessage()}");
             }
-            if (!result.Success)
+            if (!compilationSucceeded)
             {
                 Plugin.Instance.Logger.LogError("Compile errors:");
-                foreach (var diagnostic in result.Diagnostics
+                foreach (var diagnostic in diagnostics
                              .Where(d => d.Severity == DiagnosticSeverity.Error))
                 {
                     Plugin.Instance.Logger.LogError($"  {diagnostic.Id}: {diagnostic.GetMessage()}");
@@ -91,14 +197,13 @@ namespace CustomPlantClass.Runtime.CSharp
                 return null;
             }
             Plugin.Instance.Logger.LogInfo("Compile information:");
-            foreach (var diagnostic in result.Diagnostics
+            foreach (var diagnostic in diagnostics
                             .Where(d => d.Severity == DiagnosticSeverity.Info))
             {
                 Plugin.Instance.Logger.LogInfo($"  {diagnostic.Id}: {diagnostic.GetMessage()}");
             }
 
-            ms.Seek(0, SeekOrigin.Begin);
-            return Assembly.Load(ms.ToArray());
+            return Assembly.Load(assemblyBytes);
         }
 
         public static void CallMethod(Assembly assembly)

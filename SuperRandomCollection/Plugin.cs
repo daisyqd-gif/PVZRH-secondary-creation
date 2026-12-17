@@ -53,6 +53,7 @@ namespace SuperRandomCollection
                 "花费：<color=red>125</color>\n韧性：<color=red>300</color>\n冷却：<color=red>60秒</color>\n" +
                 "融合配方：惊喜礼盒+模仿者（底座）"
             );
+            CustomCore.TypeMgrExtra.LevelPlants[id_PresentImitater] = CardLevel.Blue;
             if(HeiTaAssets.GetAsset<GameObject>("HeiTaPrefab").TryGetComponent<DiamondImitater>(out var a))
             {
                 UnityEngine.Object.Destroy(a);
@@ -74,6 +75,7 @@ namespace SuperRandomCollection
                 "<color=#955300>花费：</color><color=red>50</color>\n" +
                 "<color=#955300>冷却：</color><color=red>45s</color>则随机抽取词条"
             );
+            CustomCore.TypeMgrExtra.LevelPlants[id_HeiTa] = CardLevel.Blue;
             Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
             new GoldimitaterCore().Load();
             new UltimateGoldImitaterCore().Load();
