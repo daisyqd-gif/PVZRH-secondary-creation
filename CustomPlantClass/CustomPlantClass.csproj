@@ -29,6 +29,9 @@
     <Reference Include="Assembly-CSharp" Private="false">
       <HintPath>..\lib\BepInEx\interop\Assembly-CSharp.dll</HintPath>
     </Reference>
+    <Reference Include="Mono.Cecil" Private="false">
+      <HintPath>..\lib\BepInEx\core\Mono.Cecil.dll</HintPath>
+    </Reference>
     <Reference Include="Core" Private="false">
       <HintPath>..\lib\BepInEx\interop\Core.dll</HintPath>
     </Reference>

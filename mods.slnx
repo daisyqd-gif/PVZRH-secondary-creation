@@ -14,6 +14,9 @@
   <Folder Name="/CustomPlantClass.RogueShootingManager/">
     <Project Path="CustomPlantClass.RogueShootingManager/CustomPlantClass.RogueShootingManager.csproj" />
   </Folder>
+  <Folder Name="/CharmSniper_TestingPlant/">
+    <Project Path="CharmSniper_TestingPlant/CharmSniper_SubClassTest.csproj" />
+  </Folder>
   <Folder Name="/CustomizelibSkinFix/">
     <Project Path="CustomizelibSkinFix/CustomizelibSkinFix.csproj" />
   </Folder>
@@ -214,4 +217,5 @@
   <Folder Name="/UltimateSolarCoronaCabbage/">
     <Project Path="UltimateSolarCoronaCabbage/UltimateSolarCoronaCabbage.csproj" />
   </Folder>
+  <Project Path="UltimateCactusSkin/UltimateCactusSkin.csproj" />
 </Solution>

@@ -12,6 +12,7 @@ using HarmonyLib;
 using UnityEngine;
 [assembly: InternalsVisibleTo("CustomPlantClass")]
 [assembly: InternalsVisibleTo("CustomPlantClass.RogueShootingManager")]
+[assembly: InternalsVisibleTo("CustomPlantClass.Unmanaged")]
 
 namespace CustomPlantClass.Runtime.Core
 {
@@ -82,5 +83,7 @@ namespace CustomPlantClass.Runtime.Core
         public const string PluginGuid = "CustomPlantClass.Runtime.Core.Bepinex";
         public const string PluginName = "CustomPlantClass.Runtime.Core";
         public const string PluginVersion = "1.0.7";
+
+        public static string TargetVersion { get; internal set; }
     }
 }

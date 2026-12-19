@@ -8,6 +8,7 @@ using UnityEngine;
 using System.Collections;
 using Random = UnityEngine.Random;
 using DoomGatlingBlover.BepInEx;
+using CustomPlantClass.Level;
 
 namespace CherryScaredyGatling{
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
@@ -98,6 +99,30 @@ namespace CherryScaredyGatling{
                 "<color=#3D1400>Notes:</color><color=red> Fires three-way super-cherry shots. Fear triggers cherry explosions and can cause nuclear Doom blasts. PF mode unleashes a 500-shot cherry storm. Attack interval decreases continuously, reaching absurd speeds.</color>\n\n" +
                 "<color=#3D1400>Ultimate Cherry Scaredy Gatling says:</color><color=red>“I'm not scared anymore… because now the zombies should be.”</color>"
             );
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：樱桃胆小菇进化战",
+                LevelNameEn = "cherryscaredygatlinglevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ CherryScaredyGatling.PLANT_ID, UltimateCherryScaredyGatling.PLANT_ID, PlantType.UltimateGatling, PlantType.ScaredyShroom, PlantType.DoomShroom, PlantType.CherryBomb, PlantType.SuperMachineNut, PlantType.UltimateTallNut, PlantType.UltimateCabbage ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
         }

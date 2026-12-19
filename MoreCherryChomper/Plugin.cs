@@ -123,6 +123,32 @@ namespace MoreCherryChomper
 
             WallnutSprite = assetBundle.GetAsset<Sprite>("Nut");
             
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：樱桃武装战神",
+                LevelNameEn = "armedcherrychomperlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G,5,10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ DataContainer.PlantId_UltimateCherrySniperGatling, PlantType.UltimateSniperGatling, PlantType.UltimateChomper, PlantType.UltimateCabbage, PlantType.SuperMachineNut, PlantType.UltimateTallNut, PlantType.Jalapeno, PlantType.CherryBomb ],
+                SunCounter = 1500,
+                AdvBuffs = [ (AdvBuff)1000, (AdvBuff)18 ],
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }

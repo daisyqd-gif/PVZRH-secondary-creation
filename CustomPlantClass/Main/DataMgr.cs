@@ -998,47 +998,24 @@ namespace CustomPlantClass.Main
         /// Registers a custom plant and its skin in one call.
         /// Automatically registers TClass in IL2CPP.
         /// </summary>
-        public static ID RegisterCustomPlant<TBase, TClass>(BasePlantSkinData skinData)
+        public static ID RegisterCustomPlantSkin<TBase,TClass>(BaseCustomPlantSkinData skinData)
             where TBase : Plant
             where TClass : MonoBehaviour
         {
-            GeneralTools.EnsureTypeRegistered<TClass>(); // Auto IL2CPP registration
-
-            ID id = RegisterCustomPlant<TBase, TClass>(skinData.data);
-            RegisterCustomPlantSkin<TBase, TClass>(skinData);
-            return id;
+            CustomCore.RegisterCustomPlantSkin<TBase,TClass>(skinData.PlantType,skinData.SkinPrefab,skinData.SkinPreview,skinData.OnCreate,skinData.BulletSkinList);
+            CustomSkinCount++;
+            return skinData.PlantType;
         }
-
         /// <summary>
-        /// Registers a custom plant skin.
+        /// Registers a custom plant and its skin in one call.
         /// Automatically registers TClass in IL2CPP.
         /// </summary>
-        public static void RegisterCustomPlantSkin<TBase, TClass>(BasePlantSkinData skin)
+        public static ID RegisterCustomPlantSkin<TBase>(BaseCustomPlantSkinData skinData)
             where TBase : Plant
-            where TClass : MonoBehaviour
         {
-            GeneralTools.EnsureTypeRegistered<TClass>(); // Auto IL2CPP registration
-
-            var data = skin.data;
-
-            var fusions = data.Fusions?
-                .ConvertAll(p => ((int)p.Item1, (int)p.Item2))
-                ?? new List<(int, int)>();
-
-            CustomCore.RegisterCustomPlantSkin<TBase, TClass>(
-                data.PlantId,
-                skin.SkinPrefab,
-                skin.SkinPreview,
-                fusions,
-                data.AttackInterval,
-                data.ProduceInterval,
-                data.AttackDamage,
-                data.MaxHealth,
-                data.Cd,
-                data.Sun,
-                skin.BulletSkinList
-            );
+            CustomCore.RegisterCustomPlantSkin<TBase>(skinData.PlantType,skinData.SkinPrefab,skinData.SkinPreview,skinData.OnCreate,skinData.BulletSkinList);
             CustomSkinCount++;
+            return skinData.PlantType;
         }
         #endregion
         #region Plant Helper

@@ -12,6 +12,7 @@ global using System.Collections.Generic;
 global using Random=UnityEngine.Random;
 global using System.Linq;
 global using CustomPlantClass.Main;
+using CustomPlantClass.Level;
 
 
 namespace MoreDoomGatling{
@@ -325,6 +326,31 @@ namespace MoreDoomGatling{
             CustomCore.TypeMgrExtra.UltimateZombie.Add(gatlingC_ID);
             DataMgr.AddCustomZombieSpawnRatio(gatlingC_ID,6,300);
             DataMgr.AddLevelZombie(gatlingA_ID,gatlingB_ID,gatlingC_ID);
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：毁火机枪军团",
+                LevelNameEn = "moredoomgatlinglevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ UltimateFireDoomGatling.PLANT_ID, UltimateFireDoomScared.PLANT_ID, DestroyerCherryMinigun.PLANT_ID, PlantType.UltimateDoomGatling, PlantType.UltimateDoomScaredy, PlantType.SuperThreePeater, PlantType.UltimateMinigun, PlantType.DoomShroom, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
         }
     }

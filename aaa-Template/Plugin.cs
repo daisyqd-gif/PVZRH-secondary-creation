@@ -12,9 +12,10 @@ global using System.Collections.Generic;
 global using CustomPlantClass;
 global using CustomPlantClass.Main;
 global using CustomPlantClass.Level;
+global using CustomPlantClass.Runtime.Core;
+global using CustomPlantClass.RogueShootingManager;
 global using Unity.VisualScripting;
 global using static Template.Plugin.DataContainer;
-//global using CustomPlantClass.RogueShootingMgr;
 /*
 Recommendations:
 1.Use a copied original plant prefab with similar stats for avoiding manually setting up the prefab, *Make sure to delete the script component before editing!*
@@ -53,90 +54,86 @@ Recommendations:
     example: if the game is 2022.3.62f1c1, using 2022.3.20f1c1 is acceptable
 
 */
+[assembly:CustomMod("Template")]
 namespace Template
 {
-    [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
-    public class Plugin : ModPlugin
+    // This CoreModule can be removed if game start logic is not needed.
+    // To do this, move the assetbundle lazy and getter into another class.
+    public class CoreModule
     {
-        private AssetBundle assetBundle;
+        // Load the AssetBundle containing your plant prefab(s)
+        // Replace "abname" with your actual bundle name
+        private static readonly Lazy<AssetBundle> bundle = new(() => AssetMgr.LoadBundleFromResource(
+                Assembly.GetExecutingAssembly(),
+                "abname",
+                false
+            ));
+        public static AssetBundle assetBundle => bundle.Value;
         public class DataContainer
         {
-            public static ID PlantId=-1;
+            public static ID PlantId=DataMgr.AllocateID();
         }
-        public override void InitializeMod()
+        [OnGameInit(GameInitType.BeforeGameAwake)]
+        public static void Load()
         {
-            // Load the AssetBundle containing your plant prefab(s)
-            // Replace "abname" with your actual bundle name
-            assetBundle = CustomCore.GetAssetBundle(
-                Assembly.GetExecutingAssembly(),
-                "abname"
-            );
-            DataContainer.PlantId=DataMgr.AllocateID();
-        }
-        public override void InitializePlants()
-        {
-            // Fill out the plant metadata
-            BaseCustomPlantData Data = new BaseCustomPlantData
-            (
-                DataContainer.PlantId, // Automatically assigns a unique ID
-
-                assetBundle.GetAsset<GameObject>("xxxPrefab"),   // Main plant prefab, must copy an original prefab and delete the script component and then edit
-                assetBundle.GetAsset<GameObject>("xxxPreview") // Card preview prefab, hirearchy must be this
-                /*
-                    root-> transform, spriterenderer
-                    nothing else
-                */
-            )
-            {
-
-                Fusions = new List<(ID, ID)>(), // Optional fusion recipes
-
-                AttackInterval = 0f,   // Time between attacks (shooters only)
-                ProduceInterval = 0f,  // Time between sun/production cycles
-                AttackDamage = 0,      // Damage per attack
-                MaxHealth = 300,       // Plant HP
-                Cd = 0f,               // Card cooldown
-                Sun = 0,               // Sun cost
-
-                DefaultBullet = BulletType.Bullet_pea, // Shooter bullet type, use GetBulletType to retrieve in the basecustomplant class
-
-                CanPF = false,     // Enable PF ability if the plant has one: override the ienumerator for a pf with damage immunity or override StartPF for a instant pf
-                CanStarUp = false, // Enable Star-Up ability if the plant has one, retrieve using _plant.starUp
-
-                CardColor = CardLevel.White, // Determines card rarity and UI color
-                /*
-                    White  = Normal plants
-                    Green  = Fusion plants
-                    Blue   = Super plants
-                    Purple = Weak ultimate plants
-                    Gold   = Strong / Final ultimate plants
-                    Red    = Special/Treasure mode plants
-                */
-
-                IsRainbowCard = false,  // Appears in the Rainbow Card menu
-                IsUltimatePlant = false, // Travel-locked ultimate plant
-                CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
-
-                Name = "xxx",           // Plant name (shown in UI)
-                AlmanacEntry = "xxx"    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
-            };
-
-            DataMgr.RegisterCustomPlant<Plant, Template>(Data);
-
-            Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
+            
         }
     }
 
     // Your custom plant class. Put this into its own file if it gets too big
     // You can leave it empty or override BaseCustomPlant methods for custom behavior.
+    [CustomPlant(typeof(Plant))]
+    [Il2CppSubclass]
     public class Template : BaseCustomPlant
     {
-    }
+        [CustomData]
+        public static BaseCustomPlantData data = new BaseCustomPlantData
+        (
+            PlantId, // Automatically assigns a unique ID
 
-    public class MyPluginInfo
-    {
-        public const string PluginGuid = "Template.Bepinex";
-        public const string PluginName = "Template";
-        public const string PluginVersion = CustomPlantClass.MyPluginInfo.TargetVersion;
+            CoreModule.assetBundle.GetAsset<GameObject>("xxxPrefab"),   // Main plant prefab, must copy an original prefab and delete the script component and then edit
+            CoreModule.assetBundle.GetAsset<GameObject>("xxxPreview"), // Card preview prefab, hirearchy must be this
+            /*
+                root-> transform, spriterenderer
+                nothing else
+            */
+            new()
+            {
+                
+            }
+        )
+        {
+
+            Fusions = new List<(ID, ID)>(), // Optional fusion recipes
+
+            AttackInterval = 0f,   // Time between attacks (shooters only)
+            ProduceInterval = 0f,  // Time between sun/production cycles
+            AttackDamage = 0,      // Damage per attack
+            MaxHealth = 300,       // Plant HP
+            Cd = 0f,               // Card cooldown
+            Sun = 0,               // Sun cost
+
+            DefaultBullet = BulletType.Bullet_pea, // Shooter bullet type, use GetBulletType to retrieve in the basecustomplant class
+
+            CanPF = false,     // Enable PF ability if the plant has one: override the ienumerator for a pf with damage immunity or override StartPF for a instant pf
+            CanStarUp = false, // Enable Star-Up ability if the plant has one, retrieve using _plant.starUp
+
+            CardColor = CardLevel.White, // Determines card rarity and UI color
+            /*
+                White  = Normal plants
+                Green  = Fusion plants
+                Blue   = Super plants
+                Purple = Weak ultimate plants
+                Gold   = Strong / Final ultimate plants
+                Red    = Special/Treasure mode plants
+            */
+
+            IsRainbowCard = false,  // Appears in the Rainbow Card menu
+            IsUltimatePlant = false, // Travel-locked ultimate plant
+            CardRepeatAmt = 1,       // How many copies appear in Rainbow Card menu
+
+            Name = "xxx",           // Plant name (shown in UI)
+            AlmanacEntry = "xxx"    // Almanac description, use DataMgr.CreateAlmanacEntry for automatic formatting
+        };
     }
 }

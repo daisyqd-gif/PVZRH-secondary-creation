@@ -3,7 +3,7 @@
   <Import Project="$(MSBuildThisFileDirectory)..\ModReferences.props" />
 
   <ItemGroup>
-    <EmbeddedResource Include="charmsniper" /> <!-- Change abname to the name of the assetbundle or remove if it is not a custom plant mod -->
+    <EmbeddedResource Include="hypnosniper" /> <!-- Change abname to the name of the assetbundle or remove if it is not a custom plant mod -->
   </ItemGroup>
 
 

@@ -10,6 +10,7 @@ using System;
 using CustomPlantClass;
 using CustomPlantClass.Main;
 using CustomPlantClass.Compatibility;
+using CustomPlantClass.Level;
 
 namespace FreezingCherry.BepInEx
 {
@@ -198,6 +199,30 @@ namespace FreezingCherry.BepInEx
             new RSCore(this);
             CustomCore.TypeMgrExtra.LevelPlants[Regular_PlantID] = CardLevel.Purple;
             CustomCore.TypeMgrExtra.LevelPlants[Ultimate_PlantID] = CardLevel.Gold;
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极寒霜樱桃",
+                LevelNameEn = "ultimatefreezingcherrylevel",
+                SceneType = SceneType.Snow,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ Regular_PlantID, Ultimate_PlantID, PlantType.IceCherry, PlantType.DoomShroom, PlantType.IceDoom, PlantType.CherryBomb, PlantType.DoomCherry, PlantType.IceShroom, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
         }
     }
 

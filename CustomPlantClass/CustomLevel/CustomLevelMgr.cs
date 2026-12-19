@@ -59,65 +59,12 @@ namespace CustomPlantClass.Level
         /// <summary>
         /// Registers a custom level with a custom component.
         /// </summary>
-        public static int RegisterCustomLevel<T>(BaseCustomLevelData data) where T : MonoBehaviour
-        {
-            DataMgr.EnsureGameNotStarted();
-            int theLevelID = data.LevelID;
-            if (theLevelID < 0)
-            {
-                throw new ArgumentException("Invalid level ID : ", nameof(data.LevelID));
-            }
-            if (data.LevelName.IsNullOrWhiteSpace())
-            {
-                throw new ArgumentException("Invalid level Name : ", nameof(data.LevelName));
-            }
-            if (DataMgr.UsedLevelIDs.Contains(theLevelID))
-            {
-                throw new InvalidOperationException($"Level ID {theLevelID} already exists.");
-            }
-            if (data.MaxWave <= 0 || data.MaxWave > 100)
-            {
-                throw new ArgumentException("Invalid wave count : ", nameof(data.MaxWave));
-            }
-            if (data.MapRoadTypes == null)
-                throw new InvalidOperationException($"Level {theLevelID} must have a layout.");
-            DataMgr.UsedLevelIDs.Add(theLevelID);
-            DataMgr.CustomLevelComponents.Add(theLevelID, typeof(T));
-            DataMgr.LoadedCustomLevels.Add(data);
-            return theLevelID;
-        }
+        public static int RegisterCustomLevel<T>(BaseCustomLevelData data) where T : MonoBehaviour => RegisterCustomLevel<T>(data,() => true);
 
         /// <summary>
         /// Registers a custom level.
         /// </summary>
-        public static int RegisterCustomLevel(BaseCustomLevelData data)
-        {
-            DataMgr.EnsureGameNotStarted();
-            int theLevelID = data.LevelID;
-            if (theLevelID < 0)
-            {
-                throw new ArgumentException("Invalid level ID : ", nameof(data.LevelID));
-            }
-            if (data.LevelName.IsNullOrWhiteSpace())
-            {
-                throw new ArgumentException("Invalid level Name : ", nameof(data.LevelName));
-            }
-            if (DataMgr.UsedLevelIDs.Contains(theLevelID))
-            {
-                throw new InvalidOperationException($"Level ID {theLevelID} already exists.");
-            }
-            if (data.MaxWave <= 0 || data.MaxWave > 100)
-            {
-                throw new ArgumentException("Invalid wave count : ", nameof(data.MaxWave));
-            }
-            if (data.MapRoadTypes == null)
-                throw new InvalidOperationException($"Level {theLevelID} must have a layout.");
-            else if (data.MapRoadTypes.Length == 0)
-                throw new InvalidOperationException($"Level {theLevelID} must have a layout.");
-            DataMgr.UsedLevelIDs.Add(data.LevelID);
-            DataMgr.LoadedCustomLevels.Add(data);
-            return data.LevelID;
-        }
+        public static int RegisterCustomLevel(BaseCustomLevelData data) => RegisterCustomLevel(data,() => true);
         /// <summary>
         /// Registers a custom level with a custom component.
         /// </summary>

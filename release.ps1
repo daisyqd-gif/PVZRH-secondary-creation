@@ -1,6 +1,7 @@
 <#
 Build the solution in Release with embedded PDB symbols, then package ZIP files.
-The developer pack contains only CustomPlantClass build files at its root.
+The CustomPlantClass developer pack contains only its build files at the root.
+The template developer pack contains aaa-Template and the root .props files.
 Run with: .\release.ps1
 #>
 param(
@@ -44,7 +45,8 @@ function New-ReleaseArchive {
         [string]$SourceDirectory,
         [string]$ArchiveName,
         [string]$DestinationDirectory,
-        [switch]$FilesAtRoot
+        [switch]$FilesAtRoot,
+        [switch]$IncludeAllEntries
     )
 
     $temporaryArchivePath = Join-Path $DestinationDirectory "$ArchiveName.tmp.zip"
@@ -74,6 +76,16 @@ function New-ReleaseArchive {
                     throw "No files were found to archive in $SourceDirectory."
                 }
                 $archiveArguments += $archiveFiles
+            }
+            elseif ($IncludeAllEntries) {
+                $archiveEntries = @(
+                    Get-ChildItem -LiteralPath $SourceDirectory -Force |
+                        ForEach-Object { $_.Name }
+                )
+                if ($archiveEntries.Count -eq 0) {
+                    throw "No entries were found to archive in $SourceDirectory."
+                }
+                $archiveArguments += $archiveEntries
             }
             else {
                 $archiveArguments += "BepInEx"
@@ -154,6 +166,32 @@ function Find-SevenZip {
     return $null
 }
 
+function Get-ProjectTargetFramework {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectPath
+    )
+
+    $evaluationOutput = @(
+        & dotnet msbuild $ProjectPath -getProperty:TargetFramework -nologo 2>&1
+    )
+    $evaluationExitCode = $LASTEXITCODE
+    if ($evaluationExitCode -ne 0) {
+        throw "Could not evaluate the target framework for $ProjectPath (exit code $evaluationExitCode): $($evaluationOutput -join ' ')"
+    }
+
+    $targetFramework = @(
+        $evaluationOutput |
+            ForEach-Object { ([string]$_).Trim() } |
+            Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+    ) | Select-Object -Last 1
+    if (-not $targetFramework) {
+        throw "MSBuild returned no target framework for $ProjectPath."
+    }
+
+    return [string]$targetFramework
+}
+
 try {
     if (-not (Test-Path -LiteralPath $solutionPath)) {
         throw "Solution file not found: $solutionPath"
@@ -222,12 +260,8 @@ try {
     )
 
     $firstFrameworkProjectPath = Join-Path $PSScriptRoot $frameworkProjects[0]
-    [xml]$firstFrameworkProject = Get-Content -LiteralPath $firstFrameworkProjectPath -Raw
-    $firstFrameworkNode = $firstFrameworkProject.SelectSingleNode("/Project/PropertyGroup/TargetFramework")
-    if (-not $firstFrameworkNode -or -not $firstFrameworkNode.InnerText.Trim()) {
-        throw "Could not determine the target framework for $firstFrameworkProjectPath."
-    }
-    $frameworkOutputDirectory = Join-Path $buildDirectory $firstFrameworkNode.InnerText.Trim()
+    $frameworkTarget = Get-ProjectTargetFramework -ProjectPath $firstFrameworkProjectPath
+    $frameworkOutputDirectory = Join-Path $buildDirectory $frameworkTarget
     $frameworkFiles = @(
         Get-ChildItem -LiteralPath $frameworkOutputDirectory -File |
             Where-Object { $_.Name -like "CustomPlantClass*" -and $_.Extension -ne ".pdb" }
@@ -317,7 +351,6 @@ try {
 
         [xml]$project = Get-Content -LiteralPath $projectPath -Raw
         $assemblyNameNode = $project.SelectSingleNode("/Project/PropertyGroup/AssemblyName")
-        $frameworkNode = $project.SelectSingleNode("/Project/PropertyGroup/TargetFramework")
 
         $assemblyName = if ($assemblyNameNode -and $assemblyNameNode.InnerText.Trim()) {
             $assemblyNameNode.InnerText.Trim()
@@ -326,10 +359,7 @@ try {
             [IO.Path]::GetFileNameWithoutExtension($projectPath)
         }
 
-        if (-not $frameworkNode -or -not $frameworkNode.InnerText.Trim()) {
-            throw "Could not determine the target framework for $projectPath."
-        }
-        $framework = $frameworkNode.InnerText.Trim()
+        $framework = Get-ProjectTargetFramework -ProjectPath $projectPath
 
         $assemblyPath = Join-Path (Join-Path $buildDirectory $framework) "$assemblyName.dll"
         if (-not (Test-Path -LiteralPath $assemblyPath)) {
@@ -376,6 +406,25 @@ try {
     $developerArchiveResult = New-ReleaseArchive -SourceDirectory $developerPackDirectory `
         -ArchiveName "CustomPlantClass-DeveloperPack" -DestinationDirectory $OutputDirectory -FilesAtRoot
     $archiveResults.Add($developerArchiveResult)
+
+    $templateDirectory = Join-Path $PSScriptRoot "aaa-Template"
+    if (-not (Test-Path -LiteralPath $templateDirectory -PathType Container)) {
+        throw "Template directory was not found: $templateDirectory"
+    }
+    $rootPropsFiles = @(
+        Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter "*.props"
+    )
+    if ($rootPropsFiles.Count -eq 0) {
+        throw "No root .props files were found in $PSScriptRoot."
+    }
+    $templatePackDirectory = Join-Path $stagingRoot "Template-DeveloperPack"
+    New-Item -ItemType Directory -Path $templatePackDirectory -Force | Out-Null
+    Copy-Item -LiteralPath $templateDirectory -Destination $templatePackDirectory -Recurse
+    Copy-Item -LiteralPath $rootPropsFiles.FullName -Destination $templatePackDirectory
+    Write-ReleaseLog -Level INFO -Message "Packing the aaa-Template developer pack."
+    $templateArchiveResult = New-ReleaseArchive -SourceDirectory $templatePackDirectory `
+        -ArchiveName "Template-DeveloperPack" -DestinationDirectory $OutputDirectory -IncludeAllEntries
+    $archiveResults.Add($templateArchiveResult)
 
     Write-ReleaseLog -Level INFO -Message "Packing the combined archive with all selected mods."
     $allModsArchiveResult = New-ReleaseArchive -SourceDirectory $allModsDirectory `

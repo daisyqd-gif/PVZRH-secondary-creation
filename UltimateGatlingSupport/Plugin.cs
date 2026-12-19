@@ -120,6 +120,30 @@ namespace Template
 
             DataMgr.RegisterCustomPlant<Plant, Template>(Data);
 
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：机枪支援阵地",
+                LevelNameEn = "ultimategatlingsupportlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 30,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ DataContainer.PlantId, PlantType.Peashooter, PlantType.GatlingPea, PlantType.SuperGatling, PlantType.UltimateGatling, PlantType.SuperMachineNut, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 1500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }

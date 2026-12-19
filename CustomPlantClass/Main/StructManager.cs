@@ -600,6 +600,33 @@ namespace CustomPlantClass.Main
     /// <summary>
     /// Metadata for defining a custom plant skin.
     /// </summary>
+    public struct BaseCustomPlantSkinData(ID plantType, GameObject skinPrefab, GameObject skinPreview)
+    {
+        /// <summary>
+        /// The plant type of which the skin is applied to
+        /// </summary>
+        public ID PlantType = plantType;
+        /// <summary>
+        /// The skin prefab
+        /// </summary>
+        public GameObject SkinPrefab = skinPrefab;
+        /// <summary>
+        /// The skin preview
+        /// </summary>
+        public GameObject SkinPreview = skinPreview;
+        /// <summary>
+        /// Action to run when plant skin initiates
+        /// </summary>
+        public Action<Plant> OnCreate = p => {};
+        /// <summary>
+        /// The bullet skin list(replaces bullets the plant fires)
+        /// </summary>
+        public List<(BulletType, List<GameObject?>)> BulletSkinList = [];
+    }
+
+    /// <summary>
+    /// Metadata for defining a custom plant skin.
+    /// </summary>
     public struct BasePlantSkinData
     {
         /// <summary>

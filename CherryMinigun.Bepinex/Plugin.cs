@@ -9,6 +9,7 @@ using UnityEngine;
 using System.Collections;
 using System;
 using Random=UnityEngine.Random;
+using CustomPlantClass.Level;
 
 
 namespace CherryMinigun
@@ -132,6 +133,31 @@ namespace CherryMinigun
             );
             CustomCore.AddFusion(301,CherryMinigun.PLANT_ID,(int)PlantType.UltimateGatling);
             CustomCore.AddFusion(301,(int)PlantType.UltimateGatling,CherryMinigun.PLANT_ID);
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：樱桃机枪小队",
+                LevelNameEn = "cherryminigunlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ PeaMinigun.PLANT_ID, SnowMinigun.PLANT_ID, JalaMinigun.PLANT_ID, CherryMinigun.PLANT_ID, PlantType.GatlingPea, PlantType.GatlingPea, PlantType.SnowGatling, PlantType.IceShroom, PlantType.Jalapeno, PlantType.CherryBomb, PlantType.UltimateGatling, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
         }
     }

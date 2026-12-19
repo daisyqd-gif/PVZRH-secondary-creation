@@ -14,6 +14,7 @@ global using CustomPlantClass.RogueShootingManager;
 global using GameLevel.RogueShooting;
 global using CustomPlantClass.Runtime;
 using CustomPlantClass.Runtime.Core;
+using CustomPlantClass.Level;
 
 namespace FireSniperPuff
 {
@@ -101,6 +102,31 @@ namespace FireSniperPuff
                 (superBuffID, BaseBuff buff) = CustomRogueShootingManager.RegisterCustomQualitativeChangeBuff("枪神降临", "火焰狙击小队始终保持合体状态", plantID);
                 (curseBuffID, curseReverseBuffID, BaseBuff curseBuff) = CustomRogueShootingManager.RegisterCustomCurseBuff("射击练习", "火焰狙击小队爆头所需攻击次数固定在20, 当打出100次爆头时翻转诅咒", "攻击对半径5格范围造成爆炸伤害和前方全场索敌", plantID, (Plant p) => FireSniperPuff.CD >= 100);
 
+                BaseCustomLevelData challengeData = new()
+                {
+                    LevelType = LevelType.CustomLevel,
+                    LevelID = CustomLevelMgr.AllocateLevelID(),
+                    LevelName = "二创植物：小火狙",
+                    LevelNameEn = "firesniperpufflevel",
+                    SceneType = SceneType.Day,
+                    MusicType = MusicType.Day,
+                    MaxWave = 40,
+                    ZombieTypes = [ ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie],
+                    MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G,5,10),
+                    selection = CustomLevelSelection.PreSelected,
+                    SelectTypes = [ plantID, PlantType.SniperPuff, PlantType.Jalapeno, PlantType.SmallPuff, PlantType.Peashooter, PlantType.UltimateCabbage, PlantType.SuperMachineNut, PlantType.UltimateTallNut ],
+                    SunCounter = 1500,
+                    AdvBuffs = [ (AdvBuff)1000, (AdvBuff)18 ],
+                    BoardTag = new()
+                    {
+                        freeGloveZombie = true,
+                        enableTravelPlant = true,
+                        enableAllTravelPlant = true,
+                        disableSelectCard = true
+                    }
+                };
+
+                CustomLevelMgr.RegisterCustomLevel(challengeData);
 
                 BaseBuff uniqueUpgradeBuff = CustomRogueShootingManager.MakeBuffType(new CustomRogueShootingBuff()
                 {

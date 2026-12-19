@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\CompileProperty.props" />
+  <Import Project="$(MSBuildThisFileDirectory)..\ModReferences.props" />
+
+  <ItemGroup>
+    <EmbeddedResource Include="skin_933" /> <!-- Change skin_933 to the name of the assetbundle or remove if it is not a custom plant mod -->
+  </ItemGroup>
+</Project>

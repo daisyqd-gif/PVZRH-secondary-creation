@@ -6,6 +6,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using Random = UnityEngine.Random;
+using CustomPlantClass.Level;
 
 namespace GargantuarHypnoEmperor
 {
@@ -50,6 +51,30 @@ namespace GargantuarHypnoEmperor
             CustomCore.TypeMgrExtra.IsNut.Add(BlackFootballGargantuar.PlantID);
             CustomCore.TypeMgrExtra.BigZombie.Add(BlackFootballGargantuar.PlantID);
             CustomCore.TypeMgrExtra.UltimateZombie.Add(BlackFootballGargantuar.PlantID);
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：鬼影魅惑菇",
+                LevelNameEn = "hypnoemperorlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 35,
+                ZombieTypes = [ ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie, (ZombieType)BlackFootballGargantuar.PlantID ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ GargantuarHypnoEmperor.PlantID, PlantType.HypnoShroom, PlantType.HypnoDoom, PlantType.HypnoDoom, PlantType.SuperHypnoDoom, PlantType.IceShroom, PlantType.SuperMachineNut, PlantType.UltimateTallNut, PlantType.UltimateCabbage ],
+                SunCounter = 2000,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
         }
         public static class AlmanacText
         {

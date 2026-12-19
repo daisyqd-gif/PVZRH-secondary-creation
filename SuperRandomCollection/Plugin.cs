@@ -13,6 +13,7 @@ using Random = UnityEngine.Random;
 using Core;
 using CustomPlantClass.Runtime.Core;
 using CustomPlantClass.Compatibility;
+using CustomPlantClass.Level;
 
 namespace SuperRandomCollection
 {
@@ -80,6 +81,31 @@ namespace SuperRandomCollection
             new GoldimitaterCore().Load();
             new UltimateGoldImitaterCore().Load();
             new ZombieImitaterCore().Load();
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：模仿者的随机盛宴",
+                LevelNameEn = "superrandomcollectionlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ id_PresentImitater, id_HeiTa, GoldImitater.PlantID, UltimateGoldImitater.PlantID, ZombieImitater.PlantID, ZombieImitater.PlantIDRed, PlantType.Present, PlantType.Imitater, PlantType.DiamondImitater, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             try
             {
                 AdvBuff buff = (AdvBuff)CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("神秘融合 - 万剑归宗","解锁<color=red>究极剑仙杨桃</color>的融合配方\n剑仙杨桃+剑仙杨桃"),BuffType.AdvancedBuff,() => true, 5000, PlantType.AbyssSwordStar);

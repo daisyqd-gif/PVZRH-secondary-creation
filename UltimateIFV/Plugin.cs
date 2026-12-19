@@ -11,6 +11,7 @@ global using CustomPlantClass.Main;
 global using CustomPlantClass.Runtime.Core;
 global using Random = UnityEngine.Random;
 global using UnityEngine.Rendering;
+using CustomPlantClass.Level;
 using Core;
 using System.Linq;
 namespace UltimateIFV
@@ -191,6 +192,30 @@ namespace UltimateIFV
             CustomCore.RegisterCustomBanMix(DataContainer.PlantId_ironPuff, () => (Lawnf.TravelAdvanced((AdvBuff)24) && Lawnf.TravelAdvanced((AdvBuff)24)) ||
                 Board.Instance.boardTag.enableAllTravelPlant || Board.Instance.boardTag.isSuperRandom || Board.Instance.boardTag.isUltimateSuperRandom || GameAPP.developerMode,
                     null, () => InGameText.Instance.ShowText("该配方需要抽取", 3f));
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极铁豆特种队",
+                LevelNameEn = "ultimateifvlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ DataContainer.PlantId_ironPuff, DataContainer.PlantId_blover, PlantType.IFVIronPuff, PlantType.IFVBlover, PlantType.Peashooter, PlantType.Magnetshroom, PlantType.Blover, PlantType.SuperMachineNut, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             CustomCore.CustomPlantClicks.Add(DataContainer.PlantId_blover, (Plant p) =>
             {

@@ -7,6 +7,7 @@ using System.Reflection;
 using UnityEngine;
 using System.Collections.Generic;
 using System;
+using CustomPlantClass.Level;
 
 namespace GatlingUltimateChomper
 {
@@ -45,6 +46,31 @@ namespace GatlingUltimateChomper
                 $"Ultimate Gatling Chomper ({GatlingUltimateChomper.PLANT_ID})",
                 "Eats zombies and spits out *a lot* of cherries. Immune to digging and breaks the pickaxe. Immune to the permanent trauma effect."
             );
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极机枪大嘴花",
+                LevelNameEn = "gatlingultimatechomperlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ GatlingUltimateChomper.PLANT_ID, PlantType.UltimateChomper, PlantType.Chomper, PlantType.UltimateSniperGatling, PlantType.CherryBomb, PlantType.SuperMachineNut, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
         }
     }

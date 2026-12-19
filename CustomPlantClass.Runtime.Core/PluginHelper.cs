@@ -8,7 +8,7 @@ namespace CustomPlantClass.Runtime.Core
     public class RegisteredPlugin : BasePlugin
     {
         /// <summary/>
-        public Harmony harmony { get; set; }
+        public static Harmony harmony { get; set; }
         /// <inheritdoc/>
         public sealed override void Load()
         {

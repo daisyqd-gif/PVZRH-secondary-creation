@@ -11,6 +11,7 @@ global using CustomPlantClass.Main;
 using System.Threading.Tasks;
 using System;
 using CustomPlantClass.Runtime.Tasks;
+using CustomPlantClass.Level;
 //global using Object = UnityEngine.Object;
 
 namespace UltimatePortalGatling
@@ -103,6 +104,32 @@ namespace UltimatePortalGatling
             CustomCore.TypeMgrExtra.IsMagnetPlants.Add(PortalPlantType);
 
             CustomCore.RegisterCustomBullet<Bullet_pea,UltimatePortalPea>(BulletType_Portal,assetBundle.GetAsset<GameObject>("Bullet_portalPea"));
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：终极超时空机枪射手",
+                LevelNameEn = "psglevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G,5,10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ PortalPlantType, PlantType.UltimatePortalSniper, PlantType.Peashooter, PlantType.UltimateHelmetGatling, PlantType.PortalPea, PlantType.SuperGatling, PlantType.UltimateCabbage, PlantType.SuperMachineNut, PlantType.UltimateTallNut ],
+                SunCounter = 1500,
+                AdvBuffs = [ (AdvBuff)1000, (AdvBuff)18 ],
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

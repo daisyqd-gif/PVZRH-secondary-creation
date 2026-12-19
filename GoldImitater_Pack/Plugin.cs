@@ -12,6 +12,7 @@ global using System.Collections.Generic;
 global using CustomPlantClass;
 global using Core;
 global using System.Linq;
+using CustomPlantClass.Level;
 global using Unity.VisualScripting;
 
 
@@ -132,6 +133,30 @@ namespace GoldImitater
                     Trigger = CustomClickCardOnPlant.TriggerType.All
                 });
             CustomCore.RegisterCustomCardToColorfulCards(UltimateGoldImitater.PlantID, 14);
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：黄金模仿者的豪赌",
+                LevelNameEn = "goldimitaterpacklevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 35,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ GoldImitater.PlantID, UltimateGoldImitater.PlantID, PlantType.Imitater, PlantType.Marigold, PlantType.Sunflower, PlantType.SunBomb, PlantType.SuperMachineNut, PlantType.UltimateTallNut, PlantType.UltimateCabbage ],
+                SunCounter = 2000,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }

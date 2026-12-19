@@ -35,50 +35,43 @@ namespace CustomPlantClass.RogueShootingManager
         }
         private static void InjectPlantTypes(ShootingManager __instance)
         {
-            bool flag = __instance == null;
-            if (!flag)
+            if (__instance == null)
             {
-                bool flag2 = !true;
-                if (!flag2)
+                return;
+            }
+
+            var restPlants = __instance.RestPlants;
+            if (restPlants != null)
+            {
+                foreach (PlantType plant in CustomRogueShootingManager.CustomBasePlants)
                 {
-                    var restPlants = __instance.RestPlants;
-                    bool flag3 = restPlants != null;
-                    if (flag3)
+                    if (!restPlants.Contains(plant))
                     {
-                        foreach (PlantType item in CustomRogueShootingManager.CustomBasePlants)
-                        {
-                            bool flag4 = !restPlants.Contains(item);
-                            if (flag4)
-                            {
-                                restPlants.Add(item);
-                            }
-                        }
+                        restPlants.Add(plant);
                     }
-                    var expertPlants = __instance.ExpertPlants;
-                    bool flag5 = expertPlants != null;
-                    if (flag5)
+                }
+            }
+
+            var expertPlants = __instance.ExpertPlants;
+            if (expertPlants != null)
+            {
+                foreach (PlantType plant in CustomRogueShootingManager.experts)
+                {
+                    if (!expertPlants.Contains(plant))
                     {
-                        foreach (PlantType item2 in CustomRogueShootingManager.experts)
-                        {
-                            bool flag6 = !expertPlants.Contains(item2);
-                            if (flag6)
-                            {
-                                expertPlants.Add(item2);
-                            }
-                        }
+                        expertPlants.Add(plant);
                     }
-                    var allPlants = __instance.AllPlants;
-                    bool flag7 = allPlants != null;
-                    if (flag7)
+                }
+            }
+
+            var allPlants = __instance.AllPlants;
+            if (allPlants != null)
+            {
+                foreach (PlantType plant in CustomRogueShootingManager.CustomBasePlants)
+                {
+                    if (!allPlants.Contains(plant))
                     {
-                        foreach (PlantType item3 in CustomRogueShootingManager.CustomBasePlants)
-                        {
-                            bool flag8 = !allPlants.Contains(item3);
-                            if (flag8)
-                            {
-                                allPlants.Add(item3);
-                            }
-                        }
+                        allPlants.Add(plant);
                     }
                 }
             }
@@ -163,25 +156,18 @@ namespace CustomPlantClass.RogueShootingManager
                     }
                     else
                     {
-                        HashSet<PlantType> hashSet = CustomRogueShootingManager.roguePlants.Keys.ToHashSet();
                         _removedConfigs.Clear();
-                        foreach (PlantType plantType in hashSet)
+                        foreach (PlantType plantType in CustomRogueShootingManager.roguePlants.Keys)
                         {
                             bool flag4 = _gamePlants.Contains(plantType);
                             if (!flag4)
                             {
                                 try
                                 {
-                                    bool flag5 = Config.configs.ContainsKey(plantType);
-                                    if (flag5)
+                                    if (Config.configs.TryGetValue(plantType, out BaseConfig baseConfig) && baseConfig != null)
                                     {
-                                        BaseConfig baseConfig = Config.configs[plantType];
-                                        bool flag6 = baseConfig != null;
-                                        if (flag6)
-                                        {
-                                            _removedConfigs[plantType] = baseConfig;
-                                            Config.configs.Remove(plantType);
-                                        }
+                                        _removedConfigs[plantType] = baseConfig;
+                                        Config.configs.Remove(plantType);
                                     }
                                 }
                                 catch (Exception ex)
@@ -343,41 +329,36 @@ namespace CustomPlantClass.RogueShootingManager
     	/// <summary/>
         public static void Inject(ShootingAlmanacDirectory source)
         {
-            bool flag = source == null;
-            if (!flag)
+            if (source == null)
             {
-                IntPtr pointer;
-                try
-                {
-                    pointer = source.Pointer;
-                }
-                catch
-                {
-                    return;
-                }
-                bool flag2 = pointer == IntPtr.Zero;
-                if (!flag2)
-                {
-                    bool flag3 = !_injected.Add(pointer);
-                    if (!flag3)
-                    {
-                        try
-                        {
-                            bool flag4 = !true;
-                            if (!flag4)
-                            {
-                                InjectPlants(source);
-                                InjectRoutes(source);
-                                InjectRoots(source);
-                                InjectExpertEntries(source);
-                            }
-                        }
-                        catch (Exception t)
-                        {
-                            LogHelper.LogError(t.ToString());
-                        }
-                    }
-                }
+                return;
+            }
+
+            IntPtr pointer;
+            try
+            {
+                pointer = source.Pointer;
+            }
+            catch
+            {
+                return;
+            }
+
+            if (pointer == IntPtr.Zero || !_injected.Add(pointer))
+            {
+                return;
+            }
+
+            try
+            {
+                InjectPlants(source);
+                InjectRoutes(source);
+                InjectRoots(source);
+                InjectExpertEntries(source);
+            }
+            catch (Exception t)
+            {
+                LogHelper.LogError(t.ToString());
             }
         }
 
@@ -514,96 +495,92 @@ namespace CustomPlantClass.RogueShootingManager
 
         private static void InjectRoutes(ShootingAlmanacDirectory source)
         {
-            bool flag = !true;
-            if (!flag)
+            Il2CppSystem.Collections.Generic.Dictionary<PlantType, Il2CppSystem.Collections.Generic.IReadOnlyList<Il2CppSystem.Collections.Generic.List<PlantType>>> routes = source.routes;
+            if (routes == null)
             {
-                Il2CppSystem.Collections.Generic.Dictionary<PlantType, Il2CppSystem.Collections.Generic.IReadOnlyList<Il2CppSystem.Collections.Generic.List<PlantType>>> routes = source.routes;
-                bool flag2 = routes == null;
-                if (!flag2)
+                return;
+            }
+
+            foreach (KeyValuePair<PlantType, Il2CppSystem.Collections.Generic.List<PlantType>> keyValuePair in CustomRogueShootingManager.evolutionPathways)
+            {
+                PlantType key = keyValuePair.Key;
+                Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> list = BuildRoutes(key);
+                if (LogHelper.EnableInfoLogging)
                 {
-                    foreach (KeyValuePair<PlantType, Il2CppSystem.Collections.Generic.List<PlantType>> keyValuePair in CustomRogueShootingManager.evolutionPathways)
+                    LogHelper.LogInfo($"[EVOLUTION] BuildRoutes({key}) produced {list.Count} routes");
+                }
+                if (list == null || list.Count == 0)
+                {
+                    continue;
+                }
+
+                if (!routes.ContainsKey(key))
+                {
+                    var readOnlyList = list.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyList<Il2CppSystem.Collections.Generic.List<PlantType>>>();
+                    if (readOnlyList != null)
                     {
-                        PlantType key = keyValuePair.Key;
-                        Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> list = BuildRoutes(key);
-                        LogHelper.LogInfo($"[EVOLUTION] BuildRoutes({key}) produced {routes.Count} routes");
-                        bool flag3 = list == null || list.Count == 0;
-                        if (!flag3)
-                        {
-                            bool flag4 = !routes.ContainsKey(key);
-                            if (flag4)
-                            {
-                                var readOnlyList = list.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyList<Il2CppSystem.Collections.Generic.List<PlantType>>>();
-                                bool flag5 = readOnlyList != null;
-                                if (flag5)
-                                {
-                                    routes.Add(key, readOnlyList);
-                                }
-                                else
-                                {
-                                    LogHelper.LogWarn("Invalid data detected!");
-                                }
-                            }
-                            else
-                            {
-                                var readOnlyList2 = routes[key];
-                                Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> list2 = new();
-                                Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> list3;
-                                try
-                                {
-                                    list3 = readOnlyList2.TryCast<Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>>>();
-                                }
-                                catch
-                                {
-                                    list3 = null;
-                                }
-
-                                bool flag7 = list3 != null;
-                                if (flag7)
-                                {
-                                    for (int i = 0; i < list3.Count; i++)
-                                    {
-
-                                        list2.Add(list3[i]);
-                                    }
-                                }
-                                else
-                                {
-                                    var readOnlyCollection = readOnlyList2.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<Il2CppSystem.Collections.Generic.List<PlantType>>>();
-                                    bool flag8 = readOnlyCollection != null;
-                                    if (!flag8)
-                                    {
-                                        LogHelper.LogWarn("Invalid data detected!");
-                                        continue;
-                                    }
-                                    for (int j = 0; j < readOnlyCollection.Count; j++)
-                                    {
-                                        list2.Add(readOnlyList2[j]);
-                                    }
-                                }
-                                for (int k = 0; k < list.Count; k++)
-                                {
-                                    bool flag9 = !ContainsRoute(list2, list[k]);
-                                    if (flag9)
-                                    {
-                                        list2.Add(list[k]);
-                                    }
-                                }
-                                var readOnlyList3 = list2.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyList<Il2CppSystem.Collections.Generic.List<PlantType>>>();
-                                bool flag10 = readOnlyList3 != null;
-                                if (flag10)
-                                {
-                                    routes[key] = readOnlyList3;
-                                }
-                                else
-                                {
-                                    LogHelper.LogWarn($"TryCast merged routes failed: {key}");
-                                }
-                            }
-                        }
+                        routes.Add(key, readOnlyList);
                     }
-                    ExtendExistingRoutes(source);
+                    else
+                    {
+                        LogHelper.LogWarn("Invalid data detected!");
+                    }
+                    continue;
+                }
+
+                var existingRoutes = routes[key];
+                Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> mergedRoutes = new();
+                Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> mutableRoutes;
+                try
+                {
+                    mutableRoutes = existingRoutes.TryCast<Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>>>();
+                }
+                catch
+                {
+                    mutableRoutes = null;
+                }
+
+                if (mutableRoutes != null)
+                {
+                    for (int i = 0; i < mutableRoutes.Count; i++)
+                    {
+                        mergedRoutes.Add(mutableRoutes[i]);
+                    }
+                }
+                else
+                {
+                    var readOnlyRoutes = existingRoutes.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyCollection<Il2CppSystem.Collections.Generic.List<PlantType>>>();
+                    if (readOnlyRoutes == null)
+                    {
+                        LogHelper.LogWarn("Invalid data detected!");
+                        continue;
+                    }
+                    for (int i = 0; i < readOnlyRoutes.Count; i++)
+                    {
+                        mergedRoutes.Add(existingRoutes[i]);
+                    }
+                }
+
+                HashSet<Il2CppSystem.Collections.Generic.List<PlantType>> knownRoutes = CreateRouteSet(mergedRoutes);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (knownRoutes.Add(list[i]))
+                    {
+                        mergedRoutes.Add(list[i]);
+                    }
+                }
+
+                var mergedReadOnlyRoutes = mergedRoutes.TryCast<Il2CppSystem.Collections.Generic.IReadOnlyList<Il2CppSystem.Collections.Generic.List<PlantType>>>();
+                if (mergedReadOnlyRoutes != null)
+                {
+                    routes[key] = mergedReadOnlyRoutes;
+                }
+                else
+                {
+                    LogHelper.LogWarn($"TryCast merged routes failed: {key}");
                 }
             }
+            ExtendExistingRoutes(source);
         }
 
         private static void ExtendExistingRoutes(ShootingAlmanacDirectory source)
@@ -683,6 +660,7 @@ namespace CustomPlantClass.RogueShootingManager
                                     }
                                 }
                                 Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> list4 = new();
+                                HashSet<Il2CppSystem.Collections.Generic.List<PlantType>> generatedRoutes = new(PlantRouteComparer.Instance);
                                 for (int l = 0; l < list2.Count; l++)
                                 {
                                     Il2CppSystem.Collections.Generic.List<PlantType> list5 = list2[l];
@@ -702,8 +680,7 @@ namespace CustomPlantClass.RogueShootingManager
                                                     list7.Add(list5[m]);
                                                 }
                                                 list7.Add(item);
-                                                bool flag10 = !ContainsRoute(list4, list7);
-                                                if (flag10)
+                                                if (generatedRoutes.Add(list7))
                                                 {
                                                     list4.Add(list7);
                                                 }
@@ -711,8 +688,7 @@ namespace CustomPlantClass.RogueShootingManager
                                         }
                                         else
                                         {
-                                            bool flag11 = !ContainsRoute(list4, list5);
-                                            if (flag11)
+                                            if (generatedRoutes.Add(list5))
                                             {
                                                 list4.Add(list5);
                                             }
@@ -730,15 +706,15 @@ namespace CustomPlantClass.RogueShootingManager
                                                         list9.Add(list5[n]);
                                                     }
                                                     Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> list10 = new();
-                                                    ExtendPath(plantType, list9, list10);
+                                                    HashSet<Il2CppSystem.Collections.Generic.List<PlantType>> branches = new(PlantRouteComparer.Instance);
+                                                    ExtendPath(plantType, list9, list10, branches);
                                                     for (int num3 = 0; num3 < list10.Count; num3++)
                                                     {
                                                         Il2CppSystem.Collections.Generic.List<PlantType> list11 = list10[num3];
                                                         bool flag13 = ContainsRouteSequence(list2, list11);
                                                         if (!flag13)
                                                         {
-                                                            bool flag14 = !ContainsRoute(list4, list11);
-                                                            if (flag14)
+                                                            if (generatedRoutes.Add(list11))
                                                             {
                                                                 list4.Add(list11);
                                                             }
@@ -790,8 +766,7 @@ namespace CustomPlantClass.RogueShootingManager
                             bool flag3 = true;
                             for (int j = 0; j < target.Count; j++)
                             {
-                                bool flag4 = !Equals(list[num + j], target[j]);
-                                if (flag4)
+                                if (list[num + j] != target[j])
                                 {
                                     flag3 = false;
                                     break;
@@ -811,7 +786,11 @@ namespace CustomPlantClass.RogueShootingManager
             return result;
         }
 
-        private static void ExtendPath(PlantType node, Il2CppSystem.Collections.Generic.List<PlantType> path, Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> branches)
+        private static void ExtendPath(
+            PlantType node,
+            Il2CppSystem.Collections.Generic.List<PlantType> path,
+            Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> branches,
+            HashSet<Il2CppSystem.Collections.Generic.List<PlantType>> knownBranches)
         {
             bool flag = !CustomRogueShootingManager.evolutionPathways.TryGetValue(node, out var list) || list.Count == 0;
             if (!flag)
@@ -824,41 +803,70 @@ namespace CustomPlantClass.RogueShootingManager
                         list2.Add(path[i]);
                     }
                     list2.Add(plantType);
-                    bool flag2 = !ContainsRoute(branches, list2);
-                    if (flag2)
+                    if (knownBranches.Add(list2))
                     {
                         branches.Add(list2);
                     }
-                    ExtendPath(plantType, list2, branches);
+                    ExtendPath(plantType, list2, branches, knownBranches);
                 }
             }
         }
 
-        private static bool ContainsRoute(Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> routes, Il2CppSystem.Collections.Generic.List<PlantType> target)
+        private sealed class PlantRouteComparer : IEqualityComparer<Il2CppSystem.Collections.Generic.List<PlantType>>
         {
-            for (int i = 0; i < routes.Count; i++)
+            public static readonly PlantRouteComparer Instance = new();
+
+            public bool Equals(
+                Il2CppSystem.Collections.Generic.List<PlantType> left,
+                Il2CppSystem.Collections.Generic.List<PlantType> right)
             {
-                Il2CppSystem.Collections.Generic.List<PlantType> list = routes[i];
-                bool flag = list.Count != target.Count;
-                if (!flag)
+                if (ReferenceEquals(left, right))
                 {
-                    bool flag2 = true;
-                    for (int j = 0; j < list.Count; j++)
+                    return true;
+                }
+
+                if (ReferenceEquals(left, null) || ReferenceEquals(right, null) || left.Count != right.Count)
+                {
+                    return false;
+                }
+
+                for (int i = 0; i < left.Count; i++)
+                {
+                    if (left[i] != right[i])
                     {
-                        if (list[j] != target[j])
-                        {
-                            flag2 = false;
-                            break;
-                        }
-                    }
-                    bool flag4 = flag2;
-                    if (flag4)
-                    {
-                        return true;
+                        return false;
                     }
                 }
+
+                return true;
             }
-            return false;
+
+            public int GetHashCode(Il2CppSystem.Collections.Generic.List<PlantType> route)
+            {
+                if (ReferenceEquals(route, null))
+                {
+                    return 0;
+                }
+
+                int hashCode = 17;
+                for (int i = 0; i < route.Count; i++)
+                {
+                    hashCode = unchecked(hashCode * 31 + (int)route[i]);
+                }
+
+                return hashCode;
+            }
+        }
+
+        private static HashSet<Il2CppSystem.Collections.Generic.List<PlantType>> CreateRouteSet(
+            Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> routes)
+        {
+            HashSet<Il2CppSystem.Collections.Generic.List<PlantType>> routeSet = new(routes.Count, PlantRouteComparer.Instance);
+            for (int i = 0; i < routes.Count; i++)
+            {
+                routeSet.Add(routes[i]);
+            }
+            return routeSet;
         }
 
         private static Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<PlantType>> BuildRoutes(PlantType start)
@@ -883,7 +891,10 @@ namespace CustomPlantClass.RogueShootingManager
                     {
                         Dfs(node2, ancestors, path, result); // recursive search algorithm
                     }
-                    LogHelper.LogInfo($"[DFS] node={node}, children={string.Join(" , ", list.ToSystemList())}");
+                    if (LogHelper.EnableInfoLogging)
+                    {
+                        LogHelper.LogInfo($"[DFS] node={node}, children={string.Join(" , ", list.ToSystemList())}");
+                    }
                 }
                 else
                 {
@@ -893,7 +904,10 @@ namespace CustomPlantClass.RogueShootingManager
                         list2.Add(i);
                     }
                     result.Add(list2);
-                    LogHelper.LogInfo($"Completed route: {string.Join(" -> ", path.ToSystemList())}");
+                    if (LogHelper.EnableInfoLogging)
+                    {
+                        LogHelper.LogInfo($"Completed route: {string.Join(" -> ", path.ToSystemList())}");
+                    }
                 }
                 path.RemoveAt(path.Count - 1);
                 ancestors.Remove(node);
@@ -909,6 +923,7 @@ namespace CustomPlantClass.RogueShootingManager
                 {
                     var roots_k__BackingField = source._Roots_k__BackingField;
                     Il2CppSystem.Collections.Generic.List<PlantType> list = new();
+                    HashSet<PlantType> knownRoots = new();
                     bool flag2 = roots_k__BackingField != null;
                     if (flag2)
                     {
@@ -926,7 +941,9 @@ namespace CustomPlantClass.RogueShootingManager
                         {
                             for (int i = 0; i < list2.Count; i++)
                             {
-                                list.Add(list2[i]);
+                                PlantType root = list2[i];
+                                list.Add(root);
+                                knownRoots.Add(root);
                             }
                         }
                         else
@@ -940,14 +957,15 @@ namespace CustomPlantClass.RogueShootingManager
                             }
                             for (int j = 0; j < readOnlyCollection.Count; j++)
                             {
-                                list.Add(roots_k__BackingField[j]);
+                                PlantType root = roots_k__BackingField[j];
+                                list.Add(root);
+                                knownRoots.Add(root);
                             }
                         }
                     }
                     foreach (PlantType item in CustomRogueShootingManager.CustomBasePlants)
                     {
-                        bool flag5 = !list.Contains(item);
-                        if (flag5)
+                        if (knownRoots.Add(item))
                         {
                             list.Add(item);
                         }
@@ -1079,7 +1097,7 @@ namespace CustomPlantClass.RogueShootingManager
     }
     internal static class LogHelper
     {
-        public static bool EnableInfoLogging => false;
+        public static bool EnableInfoLogging => true;
         public static void LogInfo(string msg)
         {
             if (!EnableInfoLogging) return;

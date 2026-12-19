@@ -8,6 +8,7 @@ global using CustomPlantClass;
 global using HarmonyLib;
 global using Random=UnityEngine.Random;
 global using CustomPlantClass.Main;
+using CustomPlantClass.Level;
 
 namespace UltimateRepeater
 {
@@ -162,6 +163,30 @@ namespace UltimateRepeater
                 DataContainer.Bullet_ID_Fire_Ember,
                 assetBundle.GetAsset<GameObject>("Bullet_firePea_purple")
             );
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：元素双发射手",
+                LevelNameEn = "ultimaterepeaterlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ DataContainer.RepeaterID, PlantType.DoubleSnow, PlantType.Jalapeno, PlantType.JalaDoubleshooter, PlantType.IceShroom, PlantType.DoubleShooter, PlantType.ObsidianJalapeno, PlantType.SnowPeaShooter, PlantType.JalaPeashooter, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 1800,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

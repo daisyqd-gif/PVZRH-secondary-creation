@@ -11,6 +11,7 @@ using CustomPlantClass.Examples;
 using System;
 using CustomPlantClass.Runtime.Core;
 using CustomPlantClass.Runtime.Tasks;
+using CustomPlantClass.Level;
 
 namespace UltimateCherryFireShooter_Remade
 {
@@ -183,6 +184,33 @@ namespace UltimateCherryFireShooter_Remade
             ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherryFire, 30, a));
             ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherryFinal, 30, a_final));
             ModRegistryManager.AddToRegistry<(BulletType, int, Action<Plant, Bullet,bool>?)>("CherryBullets", (Bullet_FireCherryFinalFire, 40, a_final));
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极樱火射手",
+                LevelNameEn = "ultimatecherryfireshooterlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G,5,10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ plantID, plantID_final, PlantType.UltimateGatling, PlantType.Jalapeno, PlantType.UltimateCabbage, PlantType.SuperCherryGatling, PlantType.CherryBomb, PlantType.SuperMachineNut, PlantType.UltimateTallNut ],
+                SunCounter = 1500,
+                AdvBuffs = [ (AdvBuff)1000, (AdvBuff)18 ],
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }

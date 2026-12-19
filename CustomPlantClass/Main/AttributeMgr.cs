@@ -42,14 +42,45 @@ namespace CustomPlantClass.Main
     }
     /// <summary>Associates a custom plant implementation with its base type and registration data.</summary>
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+    public class DirectSubclassedPlantAttribute : Attribute
+    {
+    }
+    /// <summary>Associates a custom plant implementation with its base type and registration data.</summary>
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
     public class CustomPlantAttribute : Attribute
     {
         /// <summary>Gets the base plant type used by the custom implementation.</summary>
         public Type BaseType { get; }
 
         /// <summary>Creates metadata for a custom plant whose data is declared on a static member.</summary>
+        public CustomPlantAttribute()
+        {
+            BaseType = typeof(Plant);
+        }
+
+        /// <summary>Creates metadata for a custom plant whose data is declared on a static member.</summary>
         /// <param name="baseType">The plant base type to extend.</param>
         public CustomPlantAttribute(Type baseType)
+        {
+            BaseType = baseType;
+        }
+    }
+    /// <summary>Associates a custom plant skin implementation with its base type and registration data.</summary>
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+    public class CustomPlantSkinAttribute : Attribute
+    {
+        /// <summary>Gets the base plant type used by the custom implementation.</summary>
+        public Type BaseType { get; }
+
+        /// <summary>Creates metadata for a custom plant whose data is declared on a static member.</summary>
+        public CustomPlantSkinAttribute()
+        {
+            BaseType = typeof(Plant);
+        }
+
+        /// <summary>Creates metadata for a custom plant whose data is declared on a static member.</summary>
+        /// <param name="baseType">The plant base type to extend.</param>
+        public CustomPlantSkinAttribute(Type baseType)
         {
             BaseType = baseType;
         }
@@ -68,6 +99,12 @@ namespace CustomPlantClass.Main
         /// <summary>Gets the base bullet type used by the custom implementation.</summary>
         public Type BaseType { get; }
 
+        /// <summary>Creates metadata for a custom plant whose data is declared on a static member.</summary>
+        public CustomBulletAttribute()
+        {
+            BaseType = typeof(Bullet);
+        }
+
         /// <summary>Creates metadata for a custom bullet whose data is declared on a static member.</summary>
         /// <param name="baseType">The bullet base type to extend.</param>
         public CustomBulletAttribute(Type baseType)
@@ -83,6 +120,12 @@ namespace CustomPlantClass.Main
         /// <summary>Gets the base zombie type used by the custom implementation.</summary>
         public Type BaseType { get; }
 
+        /// <summary>Creates metadata for a custom plant whose data is declared on a static member.</summary>
+        public CustomZombieAttribute()
+        {
+            BaseType = typeof(Zombie);
+        }
+
         /// <summary>Creates metadata for a custom zombie whose data is declared on a static member.</summary>
         /// <param name="baseType">The zombie base type to extend.</param>
         public CustomZombieAttribute(Type baseType)
@@ -97,15 +140,23 @@ namespace CustomPlantClass.Main
         private static readonly MethodInfo RegisterCustomPlantMethod = typeof(DataMgr)
             .GetMethods()
             .Single(m =>
-                m.Name == "RegisterCustomPlant" &&
+                m.Name == nameof(DataMgr.RegisterCustomPlant) &&
                 m.IsGenericMethodDefinition &&
                 m.GetGenericArguments().Length == 2 &&
+                m.GetParameters().Length == 1 &&
+                m.GetParameters()[0].ParameterType == typeof(BaseCustomPlantData));
+        private static readonly MethodInfo RegisterCustomDirectlySubclassedPlantMethod = typeof(DataMgr)
+            .GetMethods()
+            .Single(m =>
+                m.Name == nameof(DataMgr.RegisterCustomPlant) &&
+                m.IsGenericMethodDefinition &&
+                m.GetGenericArguments().Length == 1 &&
                 m.GetParameters().Length == 1 &&
                 m.GetParameters()[0].ParameterType == typeof(BaseCustomPlantData));
         private static readonly MethodInfo RegisterCustomBulletMethod = typeof(DataMgr)
             .GetMethods()
             .Single(m =>
-                m.Name == "RegisterCustomBullet" &&
+                m.Name == nameof(DataMgr.RegisterCustomBullet) &&
                 m.IsGenericMethodDefinition &&
                 m.GetGenericArguments().Length == 2 &&
                 m.GetParameters().Length == 1 &&
@@ -113,11 +164,19 @@ namespace CustomPlantClass.Main
         private static readonly MethodInfo RegisterCustomZombieMethod = typeof(DataMgr)
             .GetMethods()
             .Single(m =>
-                m.Name == "RegisterCustomZombie" &&
+                m.Name == nameof(DataMgr.RegisterCustomZombie) &&
                 m.IsGenericMethodDefinition &&
                 m.GetGenericArguments().Length == 2 &&
                 m.GetParameters().Length == 1 &&
                 m.GetParameters()[0].ParameterType == typeof(BaseCustomZombieData));
+        private static readonly MethodInfo RegisterCustomPlantSkinMethod = typeof(DataMgr)
+            .GetMethods()
+            .Single(m =>
+                m.Name == nameof(DataMgr.RegisterCustomPlantSkin) &&
+                m.IsGenericMethodDefinition &&
+                m.GetGenericArguments().Length == 2 &&
+                m.GetParameters().Length == 1 &&
+                m.GetParameters()[0].ParameterType == typeof(BaseCustomPlantSkinData));
 
         /// <summary>Finds custom implementation attributes in an assembly and registers their data.</summary>
         /// <param name="asm">The assembly to scan for custom implementation attributes.</param>
@@ -130,7 +189,15 @@ namespace CustomPlantClass.Main
                 RegisterCustomZombie(t);
             }
         }
-
+        internal static void Il2CppGuard(Type type)
+        {
+            if (type.GetConstructor(Type.EmptyTypes) is null ||
+                type.GetConstructor([typeof(IntPtr)]) is null) // Guard to prevent access violations and gc crashes
+            {
+                throw new InvalidOperationException(
+                    $"Directly subclassed class {type.FullName} must have public instance constructors with signatures .ctor() and .ctor(IntPtr).");
+            }
+        }
         internal static void RegisterCustomBullet(Type bulletClass)
         {
             var bulletAttr = bulletClass.GetCustomAttribute<CustomBulletAttribute>(inherit: false);
@@ -164,17 +231,43 @@ namespace CustomPlantClass.Main
                 .Invoke(null, [data]);
         }
 
+        internal static void RegisterCustomDirectlySubclassedPlant(Type plantClass)
+        {
+            var plantAttr = plantClass.GetCustomAttribute<DirectSubclassedPlantAttribute>(inherit: false);
+            if (plantAttr is null) return;
+
+            Il2CppGuard(plantClass);
+
+            var data = GetCustomData<BaseCustomPlantData>(plantClass);
+            RegisterCustomDirectlySubclassedPlantMethod
+                .MakeGenericMethod(plantClass)
+                .Invoke(null, [data]);
+        }
+
+        internal static void RegisterCustomPlantSkin(Type skinClass)
+        {
+            var skinAttr = skinClass.GetCustomAttribute<CustomPlantSkinAttribute>(inherit: false);
+            if (skinAttr is null) return;
+
+            var data = GetCustomData<BaseCustomPlantSkinData>(skinClass);
+            RegisterCustomPlantSkinMethod
+                .MakeGenericMethod(skinAttr.BaseType, skinClass)
+                .Invoke(null, [data]);
+        }
+
         private static TData GetCustomData<TData>(Type customClass) where TData : struct
         {
-            MemberInfo member = null;
-            int count = 0;
+            bool hasCustomData = false;
 
             foreach (var field in customClass.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
             {
                 if (field.GetCustomAttribute<CustomDataAttribute>() != null)
                 {
-                    member = field;
-                    count++;
+                    hasCustomData = true;
+                    if (field.FieldType == typeof(TData))
+                    {
+                        return GetCustomDataValue<TData>(field.GetValue(null), customClass);
+                    }
                 }
             }
 
@@ -182,38 +275,32 @@ namespace CustomPlantClass.Main
             {
                 if (property.GetCustomAttribute<CustomDataAttribute>() != null)
                 {
-                    member = property;
-                    count++;
+                    hasCustomData = true;
+                    if (property.PropertyType == typeof(TData) &&
+                        property.GetIndexParameters().Length == 0 &&
+                        property.GetGetMethod(true)?.IsStatic == true)
+                    {
+                        return GetCustomDataValue<TData>(property.GetValue(null), customClass);
+                    }
                 }
             }
 
-            if (count != 1)
+            if (!hasCustomData)
             {
                 throw new InvalidOperationException(
-                    $"{customClass.FullName} must declare exactly one static member marked with {nameof(CustomDataAttribute)}.");
+                    $"{customClass.FullName} must declare at least one static member marked with {nameof(CustomDataAttribute)}.");
             }
 
-            object value;
-            switch (member)
-            {
-                case FieldInfo field when field.FieldType == typeof(TData):
-                    value = field.GetValue(null);
-                    break;
-                case PropertyInfo property
-                    when property.PropertyType == typeof(TData) &&
-                         property.GetIndexParameters().Length == 0 &&
-                         property.GetGetMethod(true)?.IsStatic == true:
-                    value = property.GetValue(null);
-                    break;
-                default:
-                    throw new InvalidOperationException(
-                        $"{nameof(CustomDataAttribute)} must mark a static field or readable static property of type {typeof(TData).Name} on {customClass.FullName}.");
-            }
+            throw new InvalidOperationException(
+                $"{nameof(CustomDataAttribute)} must mark a static field or readable static property of type {typeof(TData).Name} on {customClass.FullName}.");
+        }
 
+        private static TData GetCustomDataValue<TData>(object value, Type customClass) where TData : struct
+        {
             return value is TData data
                 ? data
                 : throw new InvalidOperationException(
-                    $"The {nameof(CustomDataAttribute)} member on {customClass.FullName} returned no registration data.");
+                    $"A {nameof(CustomDataAttribute)} member on {customClass.FullName} returned no registration data.");
         }
 
         /// <summary>Resolves a mod's display name from its metadata or assembly information.</summary>

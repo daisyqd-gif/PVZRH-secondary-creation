@@ -1,49 +1,59 @@
-global using BepInEx;
-global using BepInEx.Unity.IL2CPP;
 global using CustomPlantClass.CustomizeLib;
 global using CustomPlantClass;
-global using HarmonyLib;
-global using Il2CppInterop.Runtime.Injection;
 global using System;
 global using System.Collections.Generic;
 global using System.Reflection;
 global using UnityEngine;
 global using CustomPlantClass.Main;
-
+using CustomPlantClass.Level;
+using CustomPlantClass.Runtime.Core;
+[assembly:CustomMod("CharmSniperTest", ModOptions.RegisterAllToIl2cpp)]
 namespace CharmSniper
 {
-    [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-    public class Core : BasePlugin
+    [CustomPlant(typeof(SniperPea))]
+    public class CharmSniper : BaseCustomPlant
     {
-        public const string PluginGuid = "CharmSniper.Bepinex";
-        public const string PluginName = "CharmSniper";
-        public const string PluginVersion = MyPluginInfo.TargetVersion;
-
-        public override void Load()
+        public static ID PlantId = DataMgr.AllocateID();
+        private static readonly Lazy<AssetBundle> bundle = new(() => AssetMgr.LoadBundleFromResource(
+                Assembly.GetExecutingAssembly(),
+                "hypnosniper"
+            ));
+        [OnGameInit(GameInitType.BeforeGameAwake)]
+        public static void OnGameInit()
         {
-            try
+            BaseCustomLevelData challengeData = new()
             {
-                // Apply all Harmony patches in this assembly
-                Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly());
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：魅惑狙",
+                LevelNameEn = "charmsniperlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.NormalZombie, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.BlackFootball_c, ZombieType.UltimatePaperZombie, ZombieType.UltimateGargantuar, ZombieType.BlackFootball_c2, ZombieType.UltimateFootballZombie],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G,5,10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ PlantId, PlantId, PlantType.UltimateCabbage, PlantType.SuperMachineNut, PlantType.HypnoBlover, PlantType.HypnoPumpkin, PlantType.UltimateHypnoPumpkin, PlantType.UltimateTallNut ],
+                SunCounter = 1500,
+                AdvBuffs = [ (AdvBuff)1016, (AdvBuff)1000, (AdvBuff)18 ],
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
 
-                // Register the custom plant class with IL2CPP
-                // (Required for all custom MonoBehaviours)
-                ClassInjector.RegisterTypeInIl2Cpp<CharmSniper>();
-
-                // Load the AssetBundle containing your plant prefab(s)
-                // Replace "abname" with your actual bundle name
-                AssetBundle assetBundle = CustomCore.GetAssetBundle(
-                    Assembly.GetExecutingAssembly(),
-                    "charmsniper"
-                );
-
-                // Fill out the plant metadata
-                BaseCustomPlantData Data = new BaseCustomPlantData
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+        }
+        [CustomData]
+        public static BaseCustomPlantData data = new BaseCustomPlantData
                 (
-                    DataMgr.AllocateID(), // Automatically assigns a unique ID
+                    PlantId, // Automatically assigns a unique ID
 
-                    assetBundle.GetAsset<GameObject>("CharmSniperPrefab"),   // Main plant prefab
-                    assetBundle.GetAsset<GameObject>("CharmSniperPreview"), // Card preview prefab
+                    bundle.Value.GetAsset<GameObject>("CharmSniperPrefab"),   // Main plant prefab
+                    bundle.Value.GetAsset<GameObject>("CharmSniperPreview"), // Card preview prefab
                     new()
                     {
                         
@@ -90,29 +100,6 @@ namespace CharmSniper
                         "\n\n【English Translation】\n Snipes a zombie every 1.5 seconds, hypnotizing it. If that fails, it will deal a high amount of damage." +
                         "Former chief ‘Emotional Interference Engineer’ of the Enchanting Echo Institute. Charm Sniper insists that mind control isn’t magic — it’s just a gentle twist of a zombie’s neural dial, making them suddenly think their fellow undead look adorable. And that sixth shot, the so‑called ‘Heart‑Piercing Reset’? Shh… don’t ask. That’s the moment it taps the reset switch inside a zombie’s chest cavity.\n\n"    // Almanac description (CN + EN recommended)
                 };
-
-                // Register the plant and retrieve its ID
-                ID plantID = DataMgr.RegisterCustomPlant<SniperPea, CharmSniper>(Data);
-
-                CustomCore.AddFusion((int)PlantType.SuperHypnoGatling, plantID, (int)PlantType.Peashooter);
-                CustomCore.AddFusion((int)PlantType.SuperHypnoGatling, (int)PlantType.Peashooter, plantID);
-                CustomCore.RegisterCustomClickCardOnPlantEvent(plantID,PlantType.GatlingPea,(Plant p) => {Lawnf.SetDroppedCard(p.axis.position,PlantType.SniperPea);});
-            }
-            catch (Exception e)
-            {
-                DataMgr.StartUpMessages.Add($"Charm sniper mod load failed.\n{e.ToString}");
-            }
-
-
-
-            Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
-        }
-    }
-
-    // Your custom plant class. Put this into its own file if it gets too big
-    // You can leave it empty or override BaseCustomPlant methods for custom behavior.
-    public class CharmSniper : BaseCustomPlant
-    {
         public SniperPea plant => gameObject.GetComponent<SniperPea>();
         public override Bullet Shoot_Custom()
         {

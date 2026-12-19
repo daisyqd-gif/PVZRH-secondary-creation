@@ -5,6 +5,7 @@ global using System.Reflection;
 global using UnityEngine;
 global using CustomPlantClass;
 global using CustomPlantClass.Main;
+using CustomPlantClass.Level;
 
 namespace FreezeGatlingPea
 {
@@ -73,6 +74,30 @@ namespace FreezeGatlingPea
 
             // Register the plant and retrieve its ID
             plantType = DataMgr.RegisterCustomPlant<GatlingPea, FreezeGatlingPea>(Data);
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：极冰机枪射手",
+                LevelNameEn = "freezegatlingpealevel",
+                SceneType = SceneType.Snow,
+                MusicType = MusicType.Day,
+                MaxWave = 35,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ plantType, PlantType.GatlingPea, PlantType.WaterAloes, PlantType.IceShroom, PlantType.SnowPeaShooter, PlantType.SuperMachineNut, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 1800,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

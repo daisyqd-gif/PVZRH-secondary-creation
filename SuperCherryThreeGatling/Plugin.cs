@@ -12,6 +12,7 @@ using System;
 using System.Reflection;
 using CustomPlantClass.Runtime.Tasks;
 using CustomPlantClass.Runtime.Core;
+using CustomPlantClass.Level;
 
 namespace SuperCherryThreeGatling
 {
@@ -81,6 +82,32 @@ namespace SuperCherryThreeGatling
 
             // Register the plant and retrieve its ID
             ID plantID = DataMgr.RegisterCustomPlant<SuperThreeGatling, SuperCherryThreeGatling>(Data);
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：樱桃三线超级机枪射手",
+                LevelNameEn = "supercherrythreegatlinglevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G,5,10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ plantID, PlantType.SuperThreeGatling, PlantType.CherryBomb, PlantType.SuperGatling, PlantType.CherryThreePeater, PlantType.SuperCherryGatling, PlantType.ThreePeater, PlantType.SuperMachineNut, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 1500,
+                AdvBuffs = [ (AdvBuff)1000, (AdvBuff)18 ],
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

@@ -57,11 +57,15 @@ namespace CustomPlantClass.Unmanaged
                             typeof(Il2CppSubclassRegistration),
                             nameof(InitializeLegacyNativeBaseConstructor),
                             null);
+                        HarmonyMethod initializeNativeBaseMethod_ = new HarmonyMethod(
+                            typeof(Il2CppSubclassRegistration),
+                            nameof(InitializeLegacyNativeBaseConstructor_),
+                            null);
 
                         harmonyInstance.Patch(
                             AccessTools.Method(typeof(ClassInjector), nameof(ClassInjector.ProcessNewObject), null, null),
                             null,
-                            initializeNativeBaseMethod,
+                            initializeNativeBaseMethod_,
                             null,
                             null,
                             null);
@@ -121,16 +125,23 @@ namespace CustomPlantClass.Unmanaged
         /// Invokes the native parameterless constructor associated with the managed derived type.
         /// </summary>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static unsafe void InitializeLegacyNativeBaseConstructor(Il2CppObjectBase instance)
+        public static unsafe void InitializeLegacyNativeBaseConstructor_(Il2CppObjectBase obj) => InitializeLegacyNativeBaseConstructor(obj);
+
+        /// <summary>
+        /// Harmony callback for legacy Il2CppInterop constructor compatibility.
+        /// Invokes the native parameterless constructor associated with the managed derived type.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static unsafe void InitializeLegacyNativeBaseConstructor(Il2CppObjectBase objectBase)
         {
             if (LegacyBaseConstructorPointers.TryGetValue(
-                    instance.GetType(),
+                    objectBase.GetType(),
                     out IntPtr constructorPointer))
             {
                 IntPtr exceptionPointer = IntPtr.Zero;
                 IL2CPP.il2cpp_runtime_invoke(
                     constructorPointer,
-                    instance.Pointer,
+                    objectBase.Pointer,
                     null,
                     ref exceptionPointer);
                 Il2CppInterop.Runtime.Il2CppException.RaiseExceptionIfNecessary(exceptionPointer);

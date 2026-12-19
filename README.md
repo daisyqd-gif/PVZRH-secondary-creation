@@ -550,13 +550,14 @@ public static class InGameText_ShowText_Patch
 
 ## Subclassing Il2Cpp classes
 
-> [!CAUTION]
-> This feature is experimental and crashes may happen.
-This is not recommended as it might cause crashes if done incorrectly. To subclass, a normal constructor and a pointer constructor must both be implemented. Also, do not override hot path virtuals or private methods.
-
 ```csharp
 public class MyCustomPlant : Plant
 {
+    [OnGameInit(GameInitType.BeforeGameAwake)]
+    public static void OnInit()
+    {
+        Il2CppSubclassRegistration.RegisterSubclass<MyCustomPlant, Plant>();
+    }
     public MyCustomPlant() : base(ClassInjector.DerivedConstructorPointer<MyCustomPlant>())
     {
         ClassInjector.DerivedConstructorBody(this);
@@ -574,7 +575,7 @@ public class MyCustomPlant : Plant
 }
 ```
 
-Then, you must register it to il2cpp. Add a reference to `CustomPlantClass.Unmanaged` and use `Il2CppSubclassRegistration.RegisterSubclass<T1,T2>(Harmony harmony)`. Crashing may still happen if it is used. The current only stable usage is to only subclass `Il2CppSystem.Object` or unity lifecycle classes like `MonoBehaviour`.
+Then, you must register it to il2cpp. Add a reference to `CustomPlantClass.Unmanaged` and use `Il2CppSubclassRegistration.RegisterSubclass<T1,T2>(Harmony harmony)`. Crashing may still happen if it is used. The current only stable usage is to only subclass `Il2CppSystem.Object` or unity lifecycle classes like `MonoBehaviour`. ALthough, recent testing confirms that subclassing `Plant` does work if done correctly.
 
 
 
@@ -683,6 +684,133 @@ The reverse-patch stub's first parameter supplies the instance (`this`) for the 
 
 Not every managed patch pattern works reliably with IL2CPP. In particular, this project has a known issue with patching hot virtual methods; avoid doing so because it can crash the game. Patch a narrow, verified method, and test the mod in game after each change.
 
+## Attribute based loading
+
+The framework now supports attribute based loading. To use this new feature, add a `CustomModAttribute` with a name and options to load the mod.
+
+### Custom plants
+
+To register a custom plant, create a new MonoBehaviour with all logic for the custom plant. Then, add a `CustomPlantAttribute` to the class. These attributes require a `CustomDataAttribute` on a struct defining properties.
+
+> Using these attributes requires an `Il2CppSubclassAttribute` or `ModOptions.RegisterAllToIl2cpp`
+
+```csharp
+[CustomPlant(typeof(Plant))]
+public class MyCustomPlant : BaseCustomPlant
+{
+    private static readonly Lazy<AssetBundle> bundle = new(() => AssetMgr.LoadBundleFromResource(
+            Assembly.GetExecutingAssembly(),
+            "mycustomplantassetbundle"
+        ));
+    [CustomData]
+    public static BaseCustomPlantData data = new BaseCustomPlantData
+    (
+        DataMgr.AllocateID(), // Automatically assigns a unique ID
+
+        bundle.Value.GetAsset<GameObject>("Prefab"),
+        bundle.Value.GetAsset<GameObject>("Preview"),
+        new() { }
+    )
+    {
+
+        Fusions = new(),
+
+        AttackInterval = 1.5f,
+        ProduceInterval = 0f,
+        AttackDamage = 300,
+        MaxHealth = 300,
+        Cd = 0f,
+        Sun = 725,
+
+        DefaultBullet = BulletType.Bullet_pea,
+
+        CanPF = false,
+        CanStarUp = false,
+
+        CardColor = CardLevel.Red,
+
+        IsRainbowCard = true,
+        IsUltimatePlant = true,
+        CardRepeatAmt = 1,
+
+        Name = "MyCustomPlant",
+        AlmanacEntry = "My custom plant"
+    };
+    public Plant plant => gameObject.GetComponent<Plant>();
+
+    // Logic goes here
+}
+```
+
+Alternitively, you can directly subclass Plant (or something that is a plant) and use `Il2CppSubclassRegistration.RegisterSubclass` to register it to Il2Cpp.
+
+> [!CAUTION]
+> Do not have `ModOptions.RegisterAllToIl2cpp` or an empty constructor on the `CustomModAttribute` as it may cause unexpected behaviour or crashes
+
+```csharp
+[DirectSubclassedPlant]
+public class MyCustomPlant : Plant
+{
+    private static readonly Lazy<AssetBundle> bundle = new(() => AssetMgr.LoadBundleFromResource(
+            Assembly.GetExecutingAssembly(),
+            "mycustomplantassetbundle"
+        ));
+    [CustomData]
+    public static BaseCustomPlantData data = new BaseCustomPlantData
+    (
+        DataMgr.AllocateID(), // Automatically assigns a unique ID
+
+        bundle.Value.GetAsset<GameObject>("Prefab"),
+        bundle.Value.GetAsset<GameObject>("Preview"),
+        new() { }
+    )
+    {
+
+        Fusions = new(),
+
+        AttackInterval = 1.5f,
+        ProduceInterval = 0f,
+        AttackDamage = 300,
+        MaxHealth = 300,
+        Cd = 0f,
+        Sun = 725,
+
+        DefaultBullet = BulletType.Bullet_pea,
+
+        CanPF = false,
+        CanStarUp = false,
+
+        CardColor = CardLevel.Red,
+
+        IsRainbowCard = true,
+        IsUltimatePlant = true,
+        CardRepeatAmt = 1,
+
+        Name = "MyCustomPlant",
+        AlmanacEntry = "My custom plant"
+    };
+    [OnGameInit(GameInitType.BeforeGameAwake)]
+    public static void OnInit()
+    {
+        Il2CppSubclassRegistration.RegisterSubclass<MyCustomPlant, Plant>();
+    }
+    public MyCustomPlant() : base(ClassInjector.DerivedConstructorPointer<MyCustomPlant>())
+    {
+        ClassInjector.DerivedConstructorBody(this);
+    }
+    public MyCustomPlant(IntPtr ptr) : base(ptr){ }
+    private new void Update()
+    {
+        //stuff happens here
+    }
+    public override void AttributeEvent()
+    {
+        base.AttributeCountdown = 3f;
+        //stuff happens here
+    }
+}
+```
+
 ## ❗Known Bugs
 
 <details>
@@ -696,7 +824,6 @@ Not every managed patch pattern works reliably with IL2CPP. In particular, this 
 | System.Collections.Immutable can't be resolved. | ![Bug](https://img.shields.io/badge/High-red?style=flat-square) | Reinstall the .NET runtime and remove the game folder. After doing so, reinstall bepinex into the game and replace only basic plugins until the issue is resolved. |
 | F# mods break bepinex. | ![Bug](https://img.shields.io/badge/High-red?style=flat-square) | Locate the f# core runtime and drag it into the bepinex folder |
 | Index out of range exception thrown in the custom levels menu. | ![Bug](https://img.shields.io/badge/Medium-orange?style=flat-square) | Ignore this bug, it doesn't break anyting. |
-| Plant almanac is almost fully broken. | ![Bug](https://img.shields.io/badge/Medium-orange?style=flat-square) | Do not use the almanac normally for a little while until the fix arrives. To navigate to a specific plant's almanac, place it in the Dou Qu Qu I Zombie level and press `c` on it. |
 | Some sniper plants shoot peas instead of sniping zombies. | ![Bug](https://img.shields.io/badge/Low-green?style=flat-square) | Change the overriden shoot method from Animshoot_Custom to Shoot_Custom |
 | Some mods are missing from the release. | ![Bug](https://img.shields.io/badge/Low-green?style=flat-square) | Those mods are not ready for release. |
 | Mods that use unitask will fail. | ![Bug](https://img.shields.io/badge/Low-green?style=flat-square) | Use salmon's or gaoshu's modified il2cppinterop. After replacing il2cppinterop, delete the interop folder in the BepInEx folder and run the game again. |

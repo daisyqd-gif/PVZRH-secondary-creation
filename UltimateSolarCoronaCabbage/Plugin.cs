@@ -10,6 +10,7 @@ global using Unity.VisualScripting;
 global using Random = UnityEngine.Random;
 global using Object = UnityEngine.Object;
 global using CustomPlantClass.Main;
+using CustomPlantClass.Level;
 
 namespace UltimateSolarCoronaCabbage_Remade
 {
@@ -102,6 +103,30 @@ namespace UltimateSolarCoronaCabbage_Remade
 
             DataContainer.superSolarEmit=assetBundle.GetAsset<GameObject>("PrismLine");
             DataContainer.superSolarEmit.AddComponent<SuperSolarEmit>();
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：圣辉日冕太阳神",
+                LevelNameEn = "ultimatesolarcoronacabbagelevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ DataContainer.thePlantType, PlantType.UltimateCabbage, PlantType.UltimateCabbage, PlantType.UltimateSunflower, PlantType.SunBomb, PlantType.Peashooter, PlantType.GoldMelon, PlantType.SuperMachineNut, PlantType.UltimateTallNut ],
+                SunCounter = 3000,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

@@ -1,8 +1,10 @@
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
+using System.Linq;
 using CustomPlantClass.Networking;
 using CustomPlantClass.Runtime.Core;
 using Il2CppInterop.Runtime.InteropTypes;
+using Mono.Cecil;
 
 namespace CustomPlantClass.Main
 {
@@ -10,6 +12,11 @@ namespace CustomPlantClass.Main
     {
         internal static HashSet<Action> onstartpre = new();
         internal static HashSet<Action> onresources = new();
+        internal static readonly HashSet<string> bannedNames = new()
+        {
+            "0Harmony", "AsmResolver", "BepInEx.Core", "BepInEx.Unity", "Cpp2IL", "IL2CppInterop", "Mono.Cecil", "MonoMod",
+            "Il2CppSystem", "Il2Cppmscorlib", "Unity.", "Assembly-CSharp", "UnityEngine", "__Generated"
+        };
         internal static void ScanForIl2cpp(Type type)
         {
             try
@@ -34,6 +41,7 @@ namespace CustomPlantClass.Main
             try
             {
                 AttributeMgr.RegisterCustomPlant(type);
+                AttributeMgr.RegisterCustomDirectlySubclassedPlant(type);
             }
             catch(NotSupportedException){}
             catch(ArgumentNullException){}
@@ -48,6 +56,20 @@ namespace CustomPlantClass.Main
             try
             {
                 AttributeMgr.RegisterCustomBullet(type);
+            }
+            catch(NotSupportedException){}
+            catch(ArgumentNullException){}
+            catch(TypeLoadException){}
+            catch (Exception e)
+            {
+                ModLogger.LogError(e);
+            }
+        }
+        internal static void ScanForPlantSkins(Type type)
+        {
+            try
+            {
+                AttributeMgr.RegisterCustomPlantSkin(type);
             }
             catch(NotSupportedException){}
             catch(ArgumentNullException){}
@@ -148,7 +170,9 @@ namespace CustomPlantClass.Main
                 {
                     if (loaderException is not null)
                     {
-                        ModLogger.LogError(loaderException);
+                        ModLogger.LogWarn(
+                            $"GameAPP init scan could not load a type from '{assembly.FullName}'. Continuing with available types.",
+                            loaderException);
                     }
                 }
 
@@ -157,35 +181,78 @@ namespace CustomPlantClass.Main
         }
         internal static void ScanAndRegisterAttributes()
         {
+            var pluginsDirectory = Paths.PluginPath;
+            if (Directory.Exists(pluginsDirectory))
+            {
+                foreach (var file in Directory.EnumerateFiles(pluginsDirectory, "*.dll", SearchOption.AllDirectories))
+                    TryLoadDll(file);
+                #if LOAD_EXE
+                foreach (var file in Directory.EnumerateFiles(pluginsDirectory, "*.exe", SearchOption.AllDirectories))
+                    TryLoadDll(file);
+                #endif
+            }
+            else
+            {
+                ModLogger.LogWarn($"Custom mod discovery skipped because the plugin directory '{pluginsDirectory}' does not exist. Please check your BepInEx install as this should never happen.");
+            }
+
             foreach( var asm in AppDomain.CurrentDomain.GetAssemblies())
             {
-                var version = asm.GetCustomAttribute<AssemblyVersionAttribute>();
-                if(version != null && version.Version == "0.0.0.0" )
-                {
-                    continue;
-                }
-                var hash = asm.GetCustomAttribute<AssemblyAlgorithmIdAttribute>();
-                if(hash != null && hash.AlgorithmId == (uint)AssemblyHashAlgorithm.None )
-                {
-                    continue;
-                }
                 try
                 {
+                    var name = asm.FullName;
+                    if (name != null && bannedNames.Any(name.Contains))
+                    {
+                        continue;
+                    }
+
+                    var version = asm.GetCustomAttribute<AssemblyVersionAttribute>();
+                    if(version != null && version.Version == "0.0.0.0" )
+                    {
+                        continue;
+                    }
+                    var hash = asm.GetCustomAttribute<AssemblyAlgorithmIdAttribute>();
+                    if(hash != null && hash.AlgorithmId == 0u )
+                    {
+                        continue;
+                    }
+                    var mod = asm.GetCustomAttribute<CustomModAttribute>();
+                    if( mod == null )
+                    {
+                        continue;
+                    }
+                    if (mod.Options.HasFlag(ModOptions.HarmonyPatchAll))
+                    {
+                        Harmony.CreateAndPatchAll(asm);
+                    }
                     foreach( var type in GetLoadableTypes(asm) )
                     {
-                        ScanForIl2cpp(type);
+                        if(mod.Options.HasFlag(ModOptions.RegisterAllToIl2cpp) && type != null && typeof(Il2CppObjectBase).IsAssignableFrom(type) && !ClassInjector.IsTypeRegisteredInIl2Cpp(type))
+                        {
+                            ClassInjector.RegisterTypeInIl2Cpp(type);
+                        }
+                        else
+                        {
+                            ScanForIl2cpp(type);
+                        }
                         ScanForPlants(type);
+                        ScanForPlantSkins(type);
                         ScanForBullets(type);
                         ScanForZombies(type);
                         ScanForGameInit(type);
                     }
                 }
+                catch(TypeLoadException e)
+                {
+                    ModLogger.LogWarn(
+                        $"GameAPP init scan skipped assembly '{asm.FullName}' because its metadata could not be loaded.",
+                        e);
+                }
                 catch(NotSupportedException){}
                 catch(ArgumentNullException){}
-                catch(TypeLoadException){}
                 catch(Exception e)
                 {
-                    ModLogger.LogError(e);
+                    ModLogger.LogError($"GameAPP init scan failed for assembly '{asm.FullName}': {e}");
                 }
             }
         }
@@ -277,6 +344,79 @@ namespace CustomPlantClass.Main
                 {
                     ModLogger.LogError("GameAPP init exception!\n" + e.ToString());
                 }
+            }
+        }
+        internal static List<Assembly> loadedAssemblies = null;
+        internal static void TryLoadDll(string path)
+        {
+            try
+            {
+                var asmName = AssemblyName.GetAssemblyName(path);
+
+                if(loadedAssemblies == null)
+                {
+                    loadedAssemblies = [.. AppDomain.CurrentDomain.GetAssemblies()];
+                }
+
+                var existingAssembly = loadedAssemblies.FirstOrDefault(
+                    asm => AssemblyName.ReferenceMatchesDefinition(asm.GetName(), asmName));
+                if(existingAssembly != null)
+                {
+                    var existingMod = existingAssembly.GetCustomAttribute<CustomModAttribute>();
+                    if (existingMod != null)
+                    {
+                        ModLogger.LogInfo($"Custom mod '{existingMod.Name}' is already loaded from '{path}'.");
+                    }
+
+                    return;
+                }
+
+
+                using var resolver = new DefaultAssemblyResolver();
+                resolver.AddSearchDirectory(Path.GetDirectoryName(path));
+                resolver.AddSearchDirectory(Paths.PluginPath);
+                foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    if (loaded.IsDynamic) continue;
+
+                    var location = loaded.Location;
+                    if (!string.IsNullOrEmpty(location))
+                    {
+                        resolver.AddSearchDirectory(Path.GetDirectoryName(location));
+                    }
+                }
+
+                using var assembly = AssemblyDefinition.ReadAssembly(path, new()
+                {
+                    ReadSymbols = false,
+                    ReadingMode = ReadingMode.Deferred,
+                    InMemory = true,
+                    AssemblyResolver = resolver
+                });
+
+                var modAttribute = assembly.CustomAttributes.FirstOrDefault(
+                    attr => attr.AttributeType.FullName == typeof(CustomModAttribute).FullName);
+                if (modAttribute != null)
+                {
+                    var loadedAssembly = Assembly.LoadFrom(path);
+                    loadedAssemblies.Add(loadedAssembly);
+
+                    var modName = modAttribute.ConstructorArguments.Count > 0
+                        ? modAttribute.ConstructorArguments[0].Value?.ToString()
+                        : null;
+                    ModLogger.LogInfo($"Loaded custom mod '{modName ?? asmName.Name}' from '{path}'.");
+                }
+
+            }
+            catch (BadImageFormatException) { }
+            catch (FileLoadException) { }
+            catch (TypeLoadException e)
+            {
+                ModLogger.LogWarn($"Could not load custom mod assembly '{path}' because a type could not be resolved.", e);
+            }
+            catch (Exception e)
+            {
+                ModLogger.LogError($"Failed to inspect custom mod assembly '{path}': {e}");
             }
         }
     }

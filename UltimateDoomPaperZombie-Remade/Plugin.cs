@@ -11,6 +11,7 @@ global using System.Collections;
 global using System.Collections.Generic;
 global using CustomPlantClass;
 global using CustomPlantClass.Main;
+using CustomPlantClass.Level;
 
 namespace Template
 {
@@ -71,6 +72,30 @@ namespace Template
 
             // Register the plant and retrieve its ID
             ID plantID = DataMgr.RegisterCustomPlant<Plant, Template>(Data);
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极毁灭纸片人",
+                LevelNameEn = "ultimatedoompaperzombielevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 30,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ plantID, PlantType.Peashooter, PlantType.DoomShroom, PlantType.DoomPeashooter, PlantType.GatlingPea, PlantType.SuperMachineNut, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 1800,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

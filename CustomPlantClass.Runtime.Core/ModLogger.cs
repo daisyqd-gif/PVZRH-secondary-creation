@@ -268,15 +268,32 @@ namespace CustomPlantClass.Runtime.Core
     public class CustomModAttribute : Attribute
     {
 #pragma warning disable CS1591 // Public field intentionally does not require XML documentation
-        public string Name;
+        public string Name { get; }
+        public ModOptions Options { get; }
 #pragma warning restore CS1591
 
         /// <summary>Creates assembly-level mod metadata with the specified name.</summary>
-        /// <param name="name">The mod's display name.</param>
         public CustomModAttribute(string name)
         {
             Name = name;
+            Options = ModOptions.RegisterAllToIl2cpp | ModOptions.HarmonyPatchAll;
+        }
+
+        /// <summary>Creates assembly-level mod metadata with the specified name.</summary>
+        public CustomModAttribute(string name, ModOptions options)
+        {
+            Name = name;
+            Options = options;
         }
     }
 
+    /// <summary/>
+    [Flags]
+    public enum ModOptions
+    {
+        /// <summary/>
+        RegisterAllToIl2cpp = 0,
+        /// <summary/>
+        HarmonyPatchAll = 1 << 0
+    }
 }

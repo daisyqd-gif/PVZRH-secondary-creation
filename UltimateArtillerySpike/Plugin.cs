@@ -15,6 +15,7 @@ global using GameLevel.RogueShooting;
 global using CustomPlantClass.Runtime.Tasks;
 using Unity.VisualScripting;
 using CustomPlantClass.Runtime.Core;
+using CustomPlantClass.Level;
 namespace UltimateArtillerySpike
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
@@ -155,6 +156,32 @@ namespace UltimateArtillerySpike
             });
 
             CustomCore.RegisterCustomCherry(DataContainer.ParticleId,assetBundle.GetAsset<GameObject>("BombCloud"));
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极重炮卷心瓜地刺",
+                LevelNameEn = "ultimateartilleryspikelevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G,5,10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ DataContainer.PlantId_Spike, DataContainer.PlantId_Blover, PlantType.MelonCaltrop, PlantType.CabbageCaltrop, PlantType.Blover, PlantType.Peashooter, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 1500,
+                AdvBuffs = [ (AdvBuff)1000, (AdvBuff)18 ],
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             //"霰弹枪：究极重炮卷心瓜地刺将分3行而不是1行触发。"
             DataContainer.BuffID_Range = (UltiBuff)CustomCore.RegisterCustomBuff(StringFormatter.FormatPlantBuff("霰弹枪",("重炮卷心瓜地刺","将分3行而不是1行触发"),("究极卷心瓜浮艇","词条效果尚未创建")),BuffType.UltimateBuff,()=> true, 5000,DataContainer.PlantId_Spike);
             DataContainer.BuffID_Reduce = (UltiBuff)CustomCore.RegisterCustomBuff(StringFormatter.FormatUpgradablePlantBuff("快速攻击",("重炮卷心瓜地刺","超级技能冷却降至 25 秒"),"超级技能冷却降至 12 秒",("究极卷心瓜浮艇","词条效果尚未创建"),"词条效果尚未创建"),BuffType.UltimateBuff,()=> true, 5000,DataContainer.PlantId_Spike,2,default);

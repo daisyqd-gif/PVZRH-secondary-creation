@@ -10,6 +10,7 @@
     <ProjectReference Include="..\CustomPlantClass.RogueShootingManager\CustomPlantClass.RogueShootingManager.csproj" />
     <ProjectReference Include="..\CustomPlantClass.Runtime.Tasks\CustomPlantClass.Runtime.Tasks.csproj" />
     <ProjectReference Include="..\CustomPlantClass.Networking\CustomPlantClass.Networking.csproj" />
+    <ProjectReference Include="..\CustomPlantClass.Unmanaged\CustomPlantClass.Unmanaged.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="0Harmony" Private="false">

@@ -13,6 +13,7 @@ global using CustomPlantClass.RogueShootingManager;
 global using GameLevel.RogueShooting;
 global using Object = UnityEngine.Object;
 global using static UltimateGarlicShooter.Plugin.DataContainer;
+using CustomPlantClass.Level;
 namespace UltimateGarlicShooter
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
@@ -137,6 +138,30 @@ namespace UltimateGarlicShooter
                 Bullet3,
                 assetBundle.GetAsset<GameObject>("Bullet_garlicCherryPea2_throw")
             );
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极病毒双发射手",
+                LevelNameEn = "ultimategarlicshooterlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ PlantId, PlantType.GarlicRepeater, PlantType.CherryThreePeater, PlantType.DoubleCherry, PlantType.GarlicThreePeater, PlantType.Peashooter, PlantType.SuperMachineNut, PlantType.UltimateTallNut, PlantType.UltimateCabbage ],
+                SunCounter = 2000,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

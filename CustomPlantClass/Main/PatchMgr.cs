@@ -1120,8 +1120,18 @@ namespace CustomPlantClass
                     var btn = win.GetComponent<Advanture_Btn>();
                     btn.levelType = level.LevelType;
                     btn.buttonNumber = level.LevelID;
-                    item.SetActive(!(CustomLevelMgr.CanUnlockLevel.TryGetValue(level.LevelID, out var func) && !func()));
-                    ModLogger.LogInfo("Created level " + level.LevelName + " ID " + level.LevelID + " in custom levels page.");
+                    /*
+                    if(item.TryGetComponent<CheckAdv>(out var c))
+                    {
+                        Object.DestroyImmediate(c);
+                    }
+                    */
+                    if(CustomLevelMgr.CanUnlockLevel.TryGetValue(level.LevelID, out var func))
+                    {
+                        item.SetActive(func());
+                    }
+                    
+                    //ModLogger.LogInfo("Created level " + level.LevelName + " ID " + level.LevelID + " in custom levels page.");
 
                     levelIndex++;
                 }
@@ -1131,6 +1141,19 @@ namespace CustomPlantClass
 
                 Object.Destroy(pageSample);
                 Object.Destroy(levelSample);
+            }
+        }
+    }
+    [HarmonyPatch(typeof(CheckAdv))]
+    public class CheckAdv_Patch
+    {
+        [HarmonyPatch(nameof(CheckAdv.Start))]
+        [HarmonyPostfix]
+        public static void Start_Postfix(CheckAdv __instance)
+        {
+            if (CustomLevelMgr.CanUnlockLevel.ContainsKey(__instance.transform.GetChild(1).GetComponent<Advanture_Btn>().buttonNumber))
+            {
+                __instance.gameObject.SetActive(true);
             }
         }
     }

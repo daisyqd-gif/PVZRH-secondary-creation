@@ -5,6 +5,7 @@ global using UnityEngine;
 global using CustomPlantClass;
 global using CustomPlantClass.Main;
 global using CustomPlantClass.Examples;
+using CustomPlantClass.Level;
 namespace StarPeashooter
 {
     [BepInPlugin(MyPluginInfo.PluginGuid, MyPluginInfo.PluginName, MyPluginInfo.PluginVersion)]
@@ -243,6 +244,30 @@ namespace StarPeashooter
             DataMgr.RegisterCustomPlant<Shooter, SuperStarGatling>(Data_Super);
             CustomCore.AddFusion(PlantType.StarSniper,DataContainer.PlantId_Super,PlantType.Peashooter);
             CustomCore.AddFusion(PlantType.StarSniper,PlantType.Peashooter,DataContainer.PlantId_Super);
+
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：星辉豌豆小队",
+                LevelNameEn = "starpeashooterlevel",
+                SceneType = SceneType.Day,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ DataContainer.PlantId_Double, DataContainer.PlantId_Split, DataContainer.PlantId_Gatling, DataContainer.PlantId_Super, PlantType.StarPea, PlantType.StarFruit, PlantType.Peashooter, PlantType.DoubleShooter, PlantType.SplitPea, PlantType.GatlingPea, PlantType.SniperPea, PlantType.SuperGatling, PlantType.StarSniper, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2200,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
 
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }

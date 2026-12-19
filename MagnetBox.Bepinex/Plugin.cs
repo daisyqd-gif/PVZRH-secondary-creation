@@ -7,6 +7,7 @@ global using System.Collections.Generic;
 global using System.Reflection;
 global using UnityEngine;
 global using CustomPlantClass.Main;
+using CustomPlantClass.Level;
 
 namespace MagnetBox_MagnetInterface
 {
@@ -40,6 +41,30 @@ namespace MagnetBox_MagnetInterface
                 CustomCore.RegisterCustomPlant<MagnetInterface>(interfaceID, assetBundle.GetAsset<GameObject>("MagnetInterfacePrefab"), assetBundle.GetAsset<GameObject>("MagnetInterfacePreview"), new List<(int, int)>() { ((int)PlantType.Magnetshroom, boxID), (boxID, (int)PlantType.Magnetshroom) }, 0f, 0f, 0, 300, 7.5f, 225);
                 CustomCore.TypeMgrExtra.LevelPlants.Add(interfaceID, CardLevel.White);
                 CustomCore.TypeMgrExtra.IsMagnetPlants.Add(interfaceID);
+
+                BaseCustomLevelData challengeData = new()
+                {
+                    LevelType = LevelType.CustomLevel,
+                    LevelID = CustomLevelMgr.AllocateLevelID(),
+                    LevelName = "二创植物：磁力盒防线",
+                    LevelNameEn = "magnetboxlevel",
+                    SceneType = SceneType.Day,
+                    MusicType = MusicType.Day,
+                    MaxWave = 35,
+                    ZombieTypes = [ ZombieType.GatlingPaper_c, ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                    MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                    selection = CustomLevelSelection.PreSelected,
+                    SelectTypes = [ boxID, interfaceID, PlantType.Magnetshroom, PlantType.Plantern, PlantType.Peashooter, PlantType.UltimateCabbage, PlantType.SuperMachineNut, PlantType.UltimateTallNut ],
+                    SunCounter = 1800,
+                    BoardTag = new()
+                    {
+                        freeGloveZombie = true,
+                        enableTravelPlant = true,
+                        enableAllTravelPlant = true,
+                        disableSelectCard = true
+                    }
+                };
+                CustomLevelMgr.RegisterCustomLevel(challengeData);
             }
             catch (Exception e)
             {

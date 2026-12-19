@@ -215,6 +215,30 @@ namespace IceDoomSniper
 
             DataMgr.AddCustomStrongUltimatePlant(PlantId_Sniper,StringFormatter.FormatStrongUltimateUnlockBuff("冷寂狙击射手","狙击射手","寒冰毁灭菇","究极冷寂机枪射手","豌豆射手","豌豆射手"),buff1,buff2,BuffBgType.Day,PlantId_Gatling);
 
+            BaseCustomLevelData challengeData = new()
+            {
+                LevelType = LevelType.CustomLevel,
+                LevelID = CustomLevelMgr.AllocateLevelID(),
+                LevelName = "二创植物：究极冷寂狙击小队",
+                LevelNameEn = "icedoomsniperlevel",
+                SceneType = SceneType.Snow,
+                MusicType = MusicType.Day,
+                MaxWave = 40,
+                ZombieTypes = [ ZombieType.LegionSniperZombie, ZombieType.LegionZombie, ZombieType.IronGargantuar, ZombieType.BlackElephantZombie, ZombieType.UltimatePaperZombie, ZombieType.BlackFootball_c, ZombieType.BlackFootball_c2, ZombieType.UltimateGargantuar, ZombieType.UltimateFootballZombie ],
+                MapRoadTypes = BaseCustomLevelData.CreateFullScreenLayout(BoxType_Short.G, 5, 10),
+                selection = CustomLevelSelection.PreSelected,
+                SelectTypes = [ PlantId_Sniper, PlantId_Gatling, PlantType.SniperPea, PlantType.IceDoom, PlantType.DoomSniper, PlantType.IceShroom, PlantType.SuperGatling, PlantType.Peashooter, PlantType.UltimateCabbage, PlantType.UltimateTallNut ],
+                SunCounter = 2500,
+                BoardTag = new()
+                {
+                    freeGloveZombie = true,
+                    enableTravelPlant = true,
+                    enableAllTravelPlant = true,
+                    disableSelectCard = true
+                }
+            };
+            CustomLevelMgr.RegisterCustomLevel(challengeData);
+
             Log.LogInfo($"{MyPluginInfo.PluginName} {MyPluginInfo.PluginVersion} loaded.");
         }
     }
