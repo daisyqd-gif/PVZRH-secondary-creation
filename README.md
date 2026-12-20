@@ -6,7 +6,8 @@
 ---
 
 > [!IMPORTANT]
-> Customizelib is being migrated to this framework. Please understand that there are numerous bugs due to the latest update.
+> Customizelib is being migrated to this framework. Please understand that there are numerous bugs due to the latest update. Significant changes has been made to the library to make it compatible with the latest update. Also, the library is deprecated which means that it will slowly be merged into CustomPlantClass's main famework and it will be deleted.
+> Some lisence violations have been found and will be fixed in the next update: No lisence file in in the release and not attributing the compiler and System.Collections.Immutable.
 
 A modular, extensible gameplay framework for Plants vs. Zombies Fusion that allows modders to create custom plants, zombies, effects, projectiles, and gameplay systems using clean C# APIs.
 > Note: .Net 6.0 might have to be installed for some mods to work. If ususual errors start appearing, try instaling .Net runtime [https://dotnet.microsoft.com/en-us/download/dotnet/6.0](6.0). Ignore the deprecation warning and look for the .NET Runtime 6.0.xx. If you are a developer, install the .NET SDK with the .NET install tool in vscode instead. Do not use .NET 4 as it can't run the mod (you shouldn't anyways since BepInEx uses .NET 6).
